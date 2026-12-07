@@ -72,17 +72,9 @@ const chips = [
           <Button href="#work" variant="ghost">See my work</Button>
         </div>
       </div>
-      <ul class="hero-fade flex flex-wrap gap-2 lg:col-span-6 lg:justify-end" style="--i:2" aria-label="What I bring">
-        {hero.trust.map((t) => (
-          <li class="inline-flex items-center gap-2 rounded-full border border-ink/10 bg-white/60 px-4 py-2 text-sm font-medium backdrop-blur">
-            <svg class="size-4 text-accent-ink" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
-            {t}
-          </li>
-        ))}
-      </ul>
     </div>
 
-    <dl class="mt-16 grid grid-cols-2 gap-px overflow-hidden rounded-[var(--radius-card)] border border-line bg-line md:grid-cols-4 lg:mt-24" data-reveal-group>
+    <dl class="mt-16 grid grid-cols-2 gap-px overflow-hidden rounded-[var(--radius-card)] border border-line bg-line md:grid-cols-4 lg:mt-24" data-reveal-group data-reveal>
       {stats.map((s) => (
         <div class="flex flex-col-reverse gap-2 bg-base/85 p-6 backdrop-blur md:p-8" data-reveal>
           <dt class="text-sm text-muted">{s.label}</dt>

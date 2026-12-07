@@ -44,7 +44,6 @@ export const hero = {
   // Each string is one animated line of the H1.
   lines: [`${profile.firstName} —`, "I keep customers happy,", "products reliable", "and workflows smart."],
   sub: "I pair customer-first account management with AI automation and test engineering — so your clients stay longer and your product breaks less.",
-  trust: ["Client-first", "Quality-obsessed", "AI-powered"],
 };
 
 // TODO: replace with your real numbers.
