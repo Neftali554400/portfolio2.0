@@ -132,6 +132,6 @@ test("robots.txt and sitemap are valid for search engines", async ({ request, ba
 test("meta description leads with the tagline", async ({ page }) => {
   await page.goto("/");
   const desc = await page.locator('meta[name="description"]').getAttribute("content");
-  expect(desc).toMatch(/^I help SaaS teams keep customers longer/);
+  expect(desc).toMatch(/^I keep WordPress sites fast, secure and fixed/);
   expect(desc!.length).toBeLessThanOrEqual(160);
 });

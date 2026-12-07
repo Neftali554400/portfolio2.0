@@ -10,13 +10,13 @@ export const profile = {
   name: "Michael Obinali",
   firstName: "Michael",
   initials: "MO",
-  title: "Customer Success Manager | AI Builder | QA Engineer",
+  title: "Customer Success Manager · WordPress Site Maintenance",
   city: "Jos, Nigeria",
   /** IANA timezone for the live clock tile, e.g. "Europe/London", "America/New_York". */
   timezone: "Africa/Lagos", // West Africa Time (covers all of Nigeria)
   timezoneLabel: "WAT (UTC+1)",
   /** Outcome-focused tagline: shown on the portrait card and used to open the meta description. */
-  tagline: "I help SaaS teams keep customers longer — with AI workflows and rock-solid QA.",
+  tagline: "I keep WordPress sites fast, secure and fixed — and the clients behind them happy.",
   email: "michael.neftali@gmail.com",
   linkedin: "https://www.linkedin.com/in/your-handle", // TODO
   github: "https://github.com/Neftali554400",
@@ -26,9 +26,9 @@ export const profile = {
 };
 
 export const seo = {
-  title: `${profile.name} — Customer Success, AI Workflows & QA`,
-  // ~155 chars: tagline first so it shows in search results and link previews
-  description: `${profile.tagline} Customer Success Manager, AI builder and QA engineer in ${profile.city}.`,
+  title: `${profile.name} — WordPress Maintenance & Customer Success`,
+  // ≤160 chars: tagline first so it shows in search results and link previews
+  description: `${profile.tagline} WordPress maintenance and customer success in ${profile.city}.`,
 };
 
 export const nav: Link[] = [
@@ -41,35 +41,35 @@ export const nav: Link[] = [
 ];
 
 export const hero = {
-  badge: "Customer Success × AI × QA",
-  // Each string is one animated line of the H1.
-  lines: [`${profile.firstName} —`, "I keep customers happy,", "products reliable", "and workflows smart."],
-  sub: "I pair customer-first account management with AI automation and test engineering — so your clients stay longer and your product breaks less.",
+  badge: "WordPress care × Customer success",
+  // Each string is one animated line of the H1. The last word gets the drawn underline.
+  lines: [`${profile.firstName} —`, "I keep WordPress sites", "fast, secure", "and always fixed."],
+  sub: "Updates, backups, security, speed and quick fixes when something breaks — handled end to end, with clients kept in the loop. I'm also sharpening my QA and AI skills to catch issues earlier.",
 };
 
 // TODO: replace with your real numbers.
 export const stats: Stat[] = [
-  { value: 120, suffix: "+", label: "Clients managed" },
-  { value: 3, suffix: "+", label: "Years in QA" },
-  { value: 40, label: "Automations built" },
-  { value: 96, suffix: "%", label: "CSAT / retention" },
+  { value: 120, suffix: "+", label: "WordPress sites maintained" },
+  { value: 5, suffix: "+", label: "Years in customer success" },
+  { value: 1500, suffix: "+", label: "Fixes & tickets resolved" },
+  { value: 96, suffix: "%", label: "Client satisfaction" },
 ];
 
 export const tools = [
-  "HubSpot", "Slack", "Playwright", "Cypress", "Selenium", "TypeScript", "Claude", "ChatGPT",
-  "Zapier", "n8n", "Jira", "WordPress", "Notion", "Intercom", "Postman", "GitHub Actions",
+  "WordPress", "WooCommerce", "Elementor", "WP-CLI", "cPanel", "Cloudflare", "Wordfence", "UpdraftPlus",
+  "Query Monitor", "PageSpeed Insights", "HubSpot", "Jira", "Slack", "Playwright", "Cypress", "ChatGPT", "Claude",
 ];
 
 export const about = {
   // Words wrapped in *asterisks* get highlighted as you scroll.
   paragraphs: [
-    "I started in *customer success*, where I learned that most churn starts long before a customer complains — in a slow onboarding, a broken form, a question nobody answered.",
-    "So I learned to fix the causes. ~3 years of *QA engineering* — manual and automated testing for web and mobile with Playwright, Cypress and Selenium — taught me to catch problems before customers do.",
-    "Today I combine both with *AI workflow building*: assistants, triage bots and automations in Claude, ChatGPT, Zapier and n8n that give teams their time back.",
+    "My core is *WordPress site maintenance*: keeping client sites updated, backed up, secure and fast — and jumping on fixes when a plugin update, a form or a checkout breaks.",
+    "I do it with a *customer success* mindset. Five years of working with clients taught me that a fix is only half the job; the other half is clear, calm communication until they're confident it's sorted.",
+    "I'm also honing *QA and AI* skills — testing sites before and after updates, and using AI to diagnose issues and draft updates faster — so problems get caught before clients ever see them.",
   ],
   facts: [
     { k: "Based in", v: profile.city },
+    { k: "Core focus", v: "WordPress maintenance & fixes" },
     { k: "Experience", v: "5 yrs CS · 3 yrs QA" },
-    { k: "Working style", v: "Remote · async-friendly" },
   ],
 };

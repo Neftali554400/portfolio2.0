@@ -1,8 +1,8 @@
 ---
 import SectionLabel from "./ui/SectionLabel.astro";
 import { modes, estimate } from "../scripts/impact";
-const m = modes.tickets;
-const initial = estimate("tickets", m.initial);
+const m = modes.sites;
+const initial = estimate("sites", m.initial);
 const fmt = (n: number) => n.toLocaleString("en-US");
 const fill = ((m.initial - m.min) / (m.max - m.min)) * 100;
 ---
@@ -14,7 +14,7 @@ const fill = ((m.initial - m.min) / (m.max - m.min)) * 100;
         <SectionLabel n="04" label="Impact calculator" dark />
         <h2 class="display mt-6 text-(length:--text-h2)" data-reveal>How much time could you get back?</h2>
       </div>
-      <p class="max-w-md text-lg text-base/70 lg:col-span-5 lg:justify-self-end" data-reveal>Move the slider to estimate the hours automation and QA could save your team.</p>
+      <p class="max-w-md text-lg text-base/70 lg:col-span-5 lg:justify-self-end" data-reveal>Move the slider to estimate the hours proactive WordPress care could save your team.</p>
     </div>
 
     <form id="impact-form" class="mt-12 grid gap-4 lg:mt-16 lg:grid-cols-12" onsubmit="return false" data-reveal-group>
@@ -54,7 +54,7 @@ const fill = ((m.initial - m.min) / (m.max - m.min)) * 100;
     </form>
 
     <p class="mt-6 max-w-3xl text-xs leading-relaxed text-base/60" data-reveal>
-      Illustrative estimate only, not a guarantee. Assumes ~4 min saved per ticket from AI triage and drafting plus fewer bug-related tickets (15% of volume, 40% prevented, 30 min each); ~2 h saved per onboarding from automated setup and a tested onboarding flow; 8-hour working days. Real results depend on your product, team and tooling.
+      Illustrative estimate only, not a guarantee. Assumes ~2.5 h saved per site per month from proactive maintenance (fewer emergencies — roughly one 4-hour incident avoided per quarter — plus tested batch updates and faster reporting), or ~20 min saved per fix request from faster diagnosis, backup restores and templated client updates; 8-hour working days. Real results depend on your sites, hosting and plugins.
     </p>
   </div>
 </section>

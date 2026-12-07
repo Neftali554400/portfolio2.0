@@ -34,7 +34,7 @@ const parts = (p: string) => p.split(/(\*[^*]+\*)/g).filter(Boolean);
 
     <div class="lg:col-span-7 lg:pt-8">
       <SectionLabel n="01" label="About" />
-      <h2 class="display mt-6 text-(length:--text-h2)" data-reveal>Customer success, with an engineer's eye.</h2>
+      <h2 class="display mt-6 text-(length:--text-h2)" data-reveal>WordPress care, with a client-first mindset.</h2>
       <div class="mt-8 space-y-6 text-lg text-muted md:text-xl md:leading-relaxed" data-reveal-group>
         {about.paragraphs.map((p) => (
           <p data-reveal>{parts(p).map((s) => (s.startsWith("*") ? <mark class="hl -mx-0.5 rounded-md px-0.5 text-ink">{s.slice(1, -1)}</mark> : s))}</p>

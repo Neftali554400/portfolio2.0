@@ -1,6 +1,10 @@
 export interface Link { label: string; href: string }
 export interface Stat { value: number; prefix?: string; suffix?: string; label: string }
-export interface Service { id: string; icon: "heart" | "spark" | "check"; title: string; text: string; skills: string[] }
+export interface Service {
+  id: string; icon: "wrench" | "heart" | "spark" | "check"; title: string; text: string; skills: string[];
+  /** Optional small pill, e.g. "Core" or "Growing skill" */
+  badge?: string;
+}
 export interface CaseStudy { id: string; client: string; tag: string; title: string; problem: string; action: string; result: { value: string; label: string }; art: "health" | "flow" | "tests" }
 export interface Step { title: string; text: string; points: string[] }
 export interface Faq { q: string; a: string }

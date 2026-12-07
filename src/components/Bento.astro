@@ -1,6 +1,6 @@
 ---
 import SectionLabel from "./ui/SectionLabel.astro";
-import { terminalTests, chat, backlog } from "../data/content";
+import { maintenanceRun, chat, backlog } from "../data/content";
 import { profile } from "../data/profile";
 const health = 92; // TODO: illustrative client-health score
 const R = 70, C = Math.PI * R; // half-circle gauge
@@ -8,31 +8,31 @@ const R = 70, C = Math.PI * R; // half-circle gauge
 <section id="value" class="section">
   <div class="wrap">
     <SectionLabel n="03" label="How I add value" />
-    <h2 class="display mt-6 max-w-3xl text-(length:--text-h2)" data-reveal>Happier customers, fewer bugs, less busywork.</h2>
+    <h2 class="display mt-6 max-w-3xl text-(length:--text-h2)" data-reveal>Healthy sites, faster fixes, happier clients.</h2>
 
     <div class="mt-12 grid auto-rows-[minmax(0,auto)] gap-4 md:grid-cols-6 lg:mt-16 lg:gap-6" data-reveal-group>
       <!-- Terminal: typed test run -->
       <article class="on-dark relative overflow-hidden rounded-[var(--radius-card)] bg-ink p-6 text-base md:col-span-4 md:row-span-2 md:p-8" data-reveal aria-labelledby="t-title">
         <div class="flex items-center justify-between">
-          <h3 id="t-title" class="font-display text-xl font-semibold">QA on every release</h3>
+          <h3 id="t-title" class="font-display text-xl font-semibold">Maintenance, on schedule</h3>
           <div class="flex gap-1.5" aria-hidden="true"><span class="size-3 rounded-full bg-white/15"></span><span class="size-3 rounded-full bg-white/15"></span><span class="size-3 rounded-full bg-accent"></span></div>
         </div>
-        <p class="mt-1 text-sm text-base/60">Automated Playwright suite, run on each pull request.</p>
-        <div class="mt-6 rounded-2xl border border-white/10 bg-ink-2 p-5 font-mono text-[0.8125rem] leading-7 md:text-sm" role="img" aria-label={`Test run: ${terminalTests.length} tests passed`}>
-          <p class="text-base/50">$ npx playwright test</p>
+        <p class="mt-1 text-sm text-base/60">A weekly care run: back up, update, scan and test.</p>
+        <div class="mt-6 rounded-2xl border border-white/10 bg-ink-2 p-5 font-mono text-[0.8125rem] leading-7 md:text-sm" role="img" aria-label={`Maintenance run: ${maintenanceRun.steps.length} checks passed`}>
+          <p class="text-base/50">$ {maintenanceRun.command}</p>
           <ol id="term-lines" class="min-h-[12.25rem]" aria-hidden="true">
-            {terminalTests.map((t) => (
+            {maintenanceRun.steps.map((t) => (
               <li class="term-line flex gap-3"><span class="text-accent">✓</span><span class="text-base/85">{t}</span></li>
             ))}
           </ol>
-          <p id="term-sum" class="mt-2 text-base/50"><span class="text-accent">{terminalTests.length} passed</span> (8.9s)</p>
+          <p id="term-sum" class="mt-2 text-base/50"><span class="text-accent">{maintenanceRun.steps.length} checks passed</span> · site healthy (42s)</p>
         </div>
       </article>
 
       <!-- Health gauge -->
       <article class="card relative overflow-hidden p-6 md:col-span-2 md:p-8" data-reveal aria-labelledby="g-title">
-        <h3 id="g-title" class="font-display text-xl font-semibold">Client health</h3>
-        <p class="mt-1 text-sm text-muted">Usage, sentiment & support signals.</p>
+        <h3 id="g-title" class="font-display text-xl font-semibold">Site Health</h3>
+        <p class="mt-1 text-sm text-muted">Updates, security, backups & speed.</p>
         <div class="relative mx-auto mt-6 w-full max-w-[220px]">
           <svg viewBox="0 0 160 90" class="w-full" role="img" aria-label={`Health score ${health} out of 100`}>
             <path d="M10 80a70 70 0 0 1 140 0" fill="none" stroke="#F0EDE6" stroke-width="14" stroke-linecap="round" />
@@ -53,8 +53,8 @@ const R = 70, C = Math.PI * R; // half-circle gauge
 
       <!-- AI chat -->
       <article class="card relative overflow-hidden p-6 md:col-span-3 md:p-8" data-reveal aria-labelledby="ai-title">
-        <h3 id="ai-title" class="font-display text-xl font-semibold">An AI assistant on your team</h3>
-        <p class="mt-1 text-sm text-muted">Triage, drafts and alerts — a human approves.</p>
+        <h3 id="ai-title" class="font-display text-xl font-semibold">AI-assisted support</h3>
+        <p class="mt-1 text-sm text-muted">Faster diagnosis and drafts — I verify and fix.</p>
         <ol id="chat" class="mt-6 flex min-h-[15rem] flex-col gap-3" aria-label="Example conversation">
           {chat.map((m) => (
             <li class:list={["chat-msg max-w-[85%] rounded-2xl px-4 py-2.5 text-[0.9375rem] leading-snug", m.from === "user" ? "self-end rounded-br-md bg-ink text-base" : "self-start rounded-bl-md bg-base-2"]}>
@@ -73,13 +73,13 @@ const R = 70, C = Math.PI * R; // half-circle gauge
       <article class="backlog relative overflow-hidden rounded-[var(--radius-card)] bg-accent p-6 md:col-span-3 md:p-8" data-reveal aria-labelledby="bk-title">
         <div class="flex items-start justify-between gap-4">
           <div>
-            <h3 id="bk-title" class="font-display text-xl font-semibold">Backlog, cut in half</h3>
-            <p class="mt-1 text-sm text-ink/75">Example: weekly open support tickets, before and after AI triage.</p>
+            <h3 id="bk-title" class="font-display text-xl font-semibold">Fewer fires to fight</h3>
+            <p class="mt-1 text-sm text-ink/75">Example: open site-fix tickets per week, before and after a maintenance plan.</p>
           </div>
-          <p class="display shrink-0 text-5xl"><span class="sr-only">{backlog.drop}% fewer open tickets</span><span aria-hidden="true">−<span data-count={backlog.drop}>{backlog.drop}</span>%</span></p>
+          <p class="display shrink-0 text-5xl"><span class="sr-only">{backlog.drop}% fewer open fix tickets</span><span aria-hidden="true">−<span data-count={backlog.drop}>{backlog.drop}</span>%</span></p>
         </div>
 
-        <div class="relative mt-8" role="img" aria-label={`Bar chart: open tickets fall from about ${backlog.weeks[0]} to ${backlog.weeks.at(-1)} per week after AI triage goes live in week ${backlog.liveAt + 1}.`}>
+        <div class="relative mt-8" role="img" aria-label={`Bar chart: open fix tickets fall from about ${backlog.weeks[0]} to ${backlog.weeks.at(-1)} per week after a maintenance plan starts in week ${backlog.liveAt + 1}.`}>
           <div class="flex h-44 items-end gap-1.5 md:gap-2" aria-hidden="true">
             {backlog.weeks.map((v, i) => (
               <div class="bk-col group/bar relative flex h-full flex-1 items-end">
@@ -91,11 +91,11 @@ const R = 70, C = Math.PI * R; // half-circle gauge
               </div>
             ))}
           </div>
-          <!-- "AI triage live" marker between the before/after bars -->
+          <!-- "Care plan live" marker between the before/after bars -->
           <div class="bk-marker pointer-events-none absolute inset-y-0 origin-bottom" style={`left:calc(${(backlog.liveAt / backlog.weeks.length) * 100}% - 1px)`} aria-hidden="true">
             <div class="h-full border-l-2 border-dashed border-ink/70"></div>
             <span class="bk-chip absolute -top-3 left-2 inline-flex items-center gap-1.5 rounded-full bg-ink px-2.5 py-1 text-xs font-semibold whitespace-nowrap text-accent">
-              <span class="size-1.5 rounded-full bg-accent"></span>AI triage live
+              <span class="size-1.5 rounded-full bg-accent"></span>Care plan live
             </span>
           </div>
           <div class="mt-2 flex justify-between text-xs text-ink/75" aria-hidden="true"><span>Week 1</span><span>Week {backlog.weeks.length}</span></div>
@@ -143,7 +143,7 @@ const R = 70, C = Math.PI * R; // half-circle gauge
     });
     ScrollTrigger.create({ trigger: "#chat", start: "top 85%", end: "bottom top", onToggle: (s) => (s.isActive ? chatTl.play() : chatTl.pause()) });
 
-    // Backlog: bars grow in one by one, then the "AI triage live" marker draws and its chip pops
+    // Backlog: bars grow in one by one, then the "Care plan live" marker draws and its chip pops
     const bk = document.querySelector<HTMLElement>(".backlog")!;
     const bars = [...bk.querySelectorAll<HTMLElement>(".bk-bar")];
     let breathe: gsap.core.Tween | null = null;

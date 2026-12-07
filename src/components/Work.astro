@@ -26,13 +26,13 @@ import { work } from "../data/content";
                     <path d="M30 220 C 90 230, 120 200, 160 190 S 230 120, 270 110 S 340 70, 370 60" fill="none" stroke="#FA6C41" stroke-width="4" stroke-linecap="round" />
                     <path d="M30 220 C 90 230, 120 200, 160 190 S 230 120, 270 110 S 340 70, 370 60 V 260 H 30 Z" fill="#FA6C41" fill-opacity=".1" />
                     <circle cx="370" cy="60" r="8" fill="#FA6C41" /><circle cx="370" cy="60" r="18" fill="#FA6C41" fill-opacity=".2" />
-                    <rect x="30" y="30" width="120" height="36" rx="18" fill="#ffffff" fill-opacity=".08" /><text x="48" y="54" fill="#FDFDFD" font-family="Inter Variable, sans-serif" font-size="14">Health ▲ 92</text>
+                    <rect x="240" y="214" width="130" height="36" rx="18" fill="#ffffff" fill-opacity=".1" /><text x="258" y="238" fill="#FDFDFD" font-family="Inter Variable, sans-serif" font-size="14">PageSpeed 92 ▲</text>
                   </svg>
                 )}
                 {c.art === "flow" && (
                   <svg viewBox="0 0 400 300" class="absolute inset-0 size-full" font-family="Inter Variable, sans-serif" font-size="13">
                     <g fill="none" stroke="#FA6C41" stroke-opacity=".6" stroke-width="2" stroke-dasharray="4 6"><path d="M110 90 H 160" /><path d="M240 90 H 290 V 140" /><path d="M290 190 V 220 H 240" /><path d="M160 220 H 110 V 140" /></g>
-                    {[[40, 70, "Ticket in"], [160, 70, "AI classify"], [250, 150, "Summarise"], [160, 200, "Route + draft"], [40, 120, "Human ✓"]].map(([x, y, t], i) => (
+                    {[[40, 70, "Alert"], [160, 70, "Backup"], [250, 150, "Clean"], [160, 200, "Patch"], [40, 120, "Live ✓"]].map(([x, y, t], i) => (
                       <g><rect x={x} y={y} width="80" height="40" rx="12" fill={i === 1 ? "#FA6C41" : "#ffffff"} fill-opacity={i === 1 ? 1 : 0.08} /><text x={(x as number) + 40} y={(y as number) + 25} text-anchor="middle" fill={i === 1 ? "#080808" : "#FDFDFD"}>{t}</text></g>
                     ))}
                   </svg>
@@ -40,7 +40,7 @@ import { work } from "../data/content";
                 {c.art === "tests" && (
                   <svg viewBox="0 0 400 300" class="absolute inset-0 size-full" font-family="ui-monospace, Menlo, monospace" font-size="13">
                     <rect x="30" y="30" width="340" height="240" rx="16" fill="#ffffff" fill-opacity=".05" stroke="#ffffff" stroke-opacity=".1" />
-                    {["checkout › card", "checkout › paypal", "cart › update qty", "search › filters", "account › reset", "orders › history"].map((t, i) => (
+                    {["login › members area", "forms › contact sends", "checkout › test order", "layout › home desktop", "layout › home mobile", "plugins › 0 conflicts"].map((t, i) => (
                       <g><text x="56" y={74 + i * 30} fill="#FA6C41">✓</text><text x="80" y={74 + i * 30} fill="#FDFDFD" fill-opacity=".8">{t}</text><rect x="290" y={62 + i * 30} width={40 + ((i * 17) % 30)} height="8" rx="4" fill="#FA6C41" fill-opacity=".35" /></g>
                     ))}
                   </svg>
