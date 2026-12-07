@@ -85,7 +85,7 @@ import { nav, profile } from "../data/profile";
   const btn = document.getElementById("menu-btn") as HTMLButtonElement;
   const menu = document.getElementById("mobile-menu")!;
 
-  const darkSections = [...document.querySelectorAll<HTMLElement>("main .on-dark, main section:has(> div > .on-dark)")];
+  const darkSections = [...document.querySelectorAll<HTMLElement>("main > section.on-dark, main > section > div > .on-dark")];
   const onScroll = () => {
     header.toggleAttribute("data-scrolled", scrollY > 24);
     const probe = 44; // vertical centre of the nav bar

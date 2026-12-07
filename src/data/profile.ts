@@ -11,9 +11,10 @@ export const profile = {
   firstName: "Michael",
   initials: "MO",
   title: "Customer Success Manager | AI Builder | QA Engineer",
-  city: "[City, Country]", // TODO
+  city: "Jos, Nigeria",
   /** IANA timezone for the live clock tile, e.g. "Europe/London", "America/New_York". */
-  timezone: "UTC", // TODO
+  timezone: "Africa/Lagos", // West Africa Time (covers all of Nigeria)
+  timezoneLabel: "WAT (UTC+1)",
   /** Short role line shown on the portrait card in About. */
   tagline: "Customer Success · AI Builder · QA Engineer",
   email: "hello@your-domain.com", // TODO
@@ -68,7 +69,7 @@ export const about = {
   ],
   facts: [
     { k: "Based in", v: profile.city },
-    { k: "Experience", v: "[X] yrs CS · ~3 yrs QA" }, // TODO
+    { k: "Experience", v: "5 yrs CS · 3 yrs QA" },
     { k: "Working style", v: "Remote · async-friendly" },
   ],
 };

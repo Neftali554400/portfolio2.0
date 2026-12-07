@@ -48,7 +48,7 @@ const R = 70, C = Math.PI * R; // half-circle gauge
         <h3 id="c-title" class="font-display text-xl font-semibold">Available</h3>
         <p class="mt-1 text-sm text-muted">{profile.city}</p>
         <p class="mt-6 font-display text-5xl font-semibold tabular-nums tracking-tight"><time id="clock" data-tz={profile.timezone}>--:--</time></p>
-        <p class="mt-2 flex items-center gap-2 text-sm text-muted"><span class="relative flex size-2"><span class="absolute inset-0 animate-ping rounded-full bg-[#2f9e44]/60 motion-reduce:animate-none"></span><span class="relative size-2 rounded-full bg-[#2f9e44]"></span></span>Local time · <span id="clock-tz">{profile.timezone}</span></p>
+        <p class="mt-2 flex items-center gap-2 text-sm text-muted"><span class="relative flex size-2"><span class="absolute inset-0 animate-ping rounded-full bg-[#2f9e44]/60 motion-reduce:animate-none"></span><span class="relative size-2 rounded-full bg-[#2f9e44]"></span></span>Local time · <span id="clock-tz">{profile.timezoneLabel}</span></p>
       </article>
 
       <!-- AI chat -->
