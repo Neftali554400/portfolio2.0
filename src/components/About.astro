@@ -18,9 +18,17 @@ const parts = (p: string) => p.split(/(\*[^*]+\*)/g).filter(Boolean);
           sizes="(min-width: 1024px) 40vw, 100vw"
           class="relative mx-auto aspect-[922/1057] w-full object-cover object-top"
         />
-        <p class="absolute bottom-4 left-4 inline-flex items-center gap-2 rounded-full bg-base/90 px-4 py-2 text-sm font-medium backdrop-blur">
-          <span class="size-2 rounded-full bg-[#2f9e44]" aria-hidden="true"></span>{profile.availability}
-        </p>
+        <div class="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-black/70 to-transparent" aria-hidden="true"></div>
+        <!-- Name card -->
+        <div class="absolute inset-x-4 bottom-4 flex items-center justify-between gap-4 rounded-2xl border border-white/15 bg-ink/55 py-3 pr-3 pl-5 text-base backdrop-blur-md">
+          <p class="leading-tight">
+            <span class="block font-display text-lg font-semibold tracking-tight">{profile.name}</span>
+            <span class="text-sm text-base/75">{profile.tagline}</span>
+          </p>
+          <span class="grid size-11 shrink-0 place-items-center rounded-xl bg-accent text-ink" aria-hidden="true">
+            <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
+          </span>
+        </div>
       </div>
     </div>
 

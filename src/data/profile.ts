@@ -14,7 +14,8 @@ export const profile = {
   city: "[City, Country]", // TODO
   /** IANA timezone for the live clock tile, e.g. "Europe/London", "America/New_York". */
   timezone: "UTC", // TODO
-  availability: "Open to new roles & freelance projects",
+  /** Short role line shown on the portrait card in About. */
+  tagline: "Customer Success · AI Builder · QA Engineer",
   email: "hello@your-domain.com", // TODO
   linkedin: "https://www.linkedin.com/in/your-handle", // TODO
   github: "https://github.com/your-handle", // TODO
