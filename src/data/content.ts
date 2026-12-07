@@ -97,8 +97,23 @@ export const testimonial: Testimonial = {
   // Fictional sample client (Northwind Traders is a well-known made-up demo company) — swap for a real testimonial before launch.
   quote: "Michael didn't just manage our account — he found the bugs our customers were hitting, automated the fixes we kept repeating, and our renewals went up because of it.",
   name: "Sarah Whitfield",
-  role: "Head of Customer Experience, Northwind Traders",
+  role: "Head of Customer Experience",
+  company: "Northwind Traders",
   initials: "SW",
+  ticket: {
+    id: "#4821",
+    subject: "Invoice export failing for EU customers",
+    timeline: [
+      { time: "Mon 09:12", text: "Bug reported by 14 customers" },
+      { time: "Mon 11:40", text: "Reproduced in QA · regression test added" },
+      { time: "Tue 16:05", text: "Fix shipped · AI reply sent to all 14" },
+    ],
+    csat: 5,
+    meta: [
+      { k: "Renewal", v: "Signed" },
+      { k: "Churn risk", v: "Low" },
+    ],
+  },
 };
 
 export const faqs: Faq[] = [

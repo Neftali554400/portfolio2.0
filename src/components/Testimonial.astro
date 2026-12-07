@@ -1,37 +1,151 @@
 ---
+/**
+ * Testimonial presented as a resolved support ticket with a CSAT reply.
+ * Server-rendered in its final (resolved) state; with JS + motion it replays the story on scroll.
+ * The card sits far below the fold, so the JS start state is applied before it's ever seen.
+ */
 import SectionLabel from "./ui/SectionLabel.astro";
 import { testimonial as t } from "../data/content";
 const words = t.quote.split(" ");
+const star = "M12 2.8l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 16.8l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z";
 ---
-<section id="testimonial" class="section">
-  <div class="wrap">
-    <SectionLabel n="07" label="Kind words" />
-    <figure class="mt-10">
-      <blockquote class="display max-w-5xl text-[clamp(1.875rem,1.2rem+2.8vw,3.75rem)] leading-[1.12]">
-        <p id="quote-words">
-          <span class="sr-only">{t.quote}</span>
-          <span class="text-accent-ink" aria-hidden="true">“</span>{words.map((w) => <span class="qw" aria-hidden="true">{w} </span>)}<span class="text-accent-ink" aria-hidden="true">”</span>
-        </p>
-      </blockquote>
-      <figcaption class="mt-10 flex items-center gap-4" data-reveal>
-        <!-- TODO: swap for the client's photo (with permission) -->
-        <span class="grid size-14 place-items-center rounded-full bg-ink font-display font-semibold text-accent" aria-hidden="true">{t.initials}</span>
-        <span class="leading-tight">
-          <strong class="block font-display text-lg font-semibold">{t.name}</strong>
-          <span class="text-sm text-muted">{t.role}</span>
-        </span>
-      </figcaption>
+<section id="testimonial" class="section relative overflow-hidden">
+  <div class="pointer-events-none absolute top-1/2 right-[-10%] -z-10 size-[min(70vw,720px)] -translate-y-1/2 rounded-full bg-accent/15 blur-[110px]" aria-hidden="true" data-parallax="10"></div>
+
+  <div class="wrap grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
+    <div class="lg:col-span-5">
+      <SectionLabel n="07" label="Kind words" />
+      <h2 class="display mt-6 text-(length:--text-h2)" data-reveal>Tickets closed.<br /><span class="text-accent-ink">Customers kept.</span></h2>
+      <p class="mt-6 max-w-md text-lg text-muted" data-reveal>Every support ticket is a chance to keep — or lose — a customer. This is what it looks like when success, QA and automation close it together.</p>
+    </div>
+
+    <figure class="lg:col-span-7">
+      <!-- Ticket card (floating surface) -->
+      <article id="ticket" class="relative rounded-[28px] border border-line bg-white shadow-(--shadow-float) lg:rotate-[0.6deg]" aria-label={`Resolved support ticket ${t.ticket.id} from ${t.company}, rated ${t.ticket.csat} out of 5`}>
+        <!-- header -->
+        <header class="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-4 md:px-7">
+          <div class="flex min-w-0 items-center gap-3 text-sm">
+            <span class="rounded-md bg-ink px-2 py-0.5 font-mono text-xs font-semibold text-base">{t.ticket.id}</span>
+            <span class="font-medium">{t.company}</span>
+            <span class="hidden truncate text-muted sm:inline">· {t.ticket.subject}</span>
+          </div>
+          <span class="hidden text-xs font-semibold md:inline-grid" aria-hidden="true">
+            <span class="tk-open col-start-1 row-start-1 inline-flex items-center gap-1.5 rounded-full bg-[#fff1e8] px-3 py-1 text-accent-ink opacity-0">
+              <span class="size-1.5 animate-pulse rounded-full bg-accent"></span>Open
+            </span>
+            <span class="tk-resolved col-start-1 row-start-1 inline-flex items-center gap-1.5 rounded-full bg-[#e7f6ea] px-3 py-1 text-[#1e6b2f]">
+              <svg viewBox="0 0 16 16" class="size-3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m3.5 8.5 3 3 6-7" /></svg>Resolved
+            </span>
+          </span>
+          <span class="sr-only">Status: resolved. Subject: {t.ticket.subject}.</span>
+        </header>
+
+        <div class="grid gap-6 px-5 py-6 md:grid-cols-[minmax(0,13rem)_1fr] md:gap-8 md:px-7 md:py-8">
+          <!-- timeline -->
+          <ol class="relative space-y-4 border-l border-dashed border-line pl-5 text-sm" aria-label="Ticket timeline">
+            {t.ticket.timeline.map((e) => (
+              <li class="tk-event relative">
+                <span class="absolute top-1.5 -left-[25px] size-2.5 rounded-full bg-accent ring-4 ring-white" aria-hidden="true"></span>
+                <span class="block text-xs text-muted tabular-nums">{e.time}</span>
+                <span class="block leading-snug">{e.text}</span>
+              </li>
+            ))}
+          </ol>
+
+          <!-- CSAT reply -->
+          <div>
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+              <span class="text-sm text-muted">How did we do?</span>
+              <span class="flex gap-1" role="img" aria-label={`${t.ticket.csat} out of 5 stars`}>
+                {Array.from({ length: 5 }, (_, i) => (
+                  <svg viewBox="0 0 24 24" class="size-6" aria-hidden="true">
+                    <path d={star} fill="#E4DFD5" />
+                    {i < t.ticket.csat && <path d={star} class="tk-star-fill" fill="#FA6C41" />}
+                  </svg>
+                ))}
+              </span>
+              <span class="tk-score text-sm font-semibold">{t.ticket.csat}/5 · Excellent</span>
+            </div>
+
+            <blockquote class="mt-5 font-display text-[clamp(1.3rem,1rem+1.2vw,1.875rem)] leading-[1.25] font-medium tracking-tight">
+              <p>
+                <span class="sr-only">“{t.quote}”</span>
+                <span aria-hidden="true"><span class="text-accent-ink">“</span>{words.map((w) => <span class="tk-word">{w} </span>)}<span class="text-accent-ink">”</span><span class="tk-caret ml-0.5 inline-block h-[1em] w-[3px] translate-y-[0.15em] bg-accent opacity-0"></span></span>
+              </p>
+            </blockquote>
+          </div>
+        </div>
+
+        <!-- footer -->
+        <footer class="flex flex-wrap items-center justify-between gap-4 rounded-b-[28px] border-t border-line bg-base-2/60 px-5 py-4 md:px-7">
+          <div class="flex items-center gap-3">
+            <!-- TODO: swap initials for the client's photo (with permission) -->
+            <span class="grid size-11 place-items-center rounded-full bg-ink font-display text-sm font-semibold text-accent" aria-hidden="true">{t.initials}</span>
+            <span class="leading-tight">
+              <strong class="block font-display font-semibold">{t.name}</strong>
+              <span class="text-sm text-muted">{t.role}, {t.company}</span>
+            </span>
+          </div>
+          <dl class="flex gap-2 text-xs">
+            {t.ticket.meta.map((m) => (
+              <div class="tk-meta flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-1.5">
+                <dt class="text-muted">{m.k}:</dt>
+                <dd class="font-semibold">{m.v}</dd>
+              </div>
+            ))}
+          </dl>
+        </footer>
+
+        <!-- rubber stamp -->
+        <div class="tk-stamp pointer-events-none absolute -top-7 -right-1 rotate-[-12deg] rounded-xl border-[3px] border-[#1e6b2f]/80 bg-white/85 px-3 py-1 font-display text-lg font-bold tracking-[0.18em] text-[#1e6b2f] uppercase md:top-auto md:right-auto md:bottom-[6.5rem] md:left-8 md:bg-white/60 md:text-2xl" aria-hidden="true">
+          Resolved
+        </div>
+      </article>
+      <figcaption class="mt-4 text-center text-xs text-muted lg:text-right">Sample client story — names and details are illustrative.</figcaption>
     </figure>
   </div>
 </section>
 
+<style>
+  .tk-caret { animation: caret 1s steps(1) infinite; }
+  @keyframes caret { 50% { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .tk-caret { display: none; } }
+</style>
+
 <script>
   import { gsap, reduced } from "../scripts/motion";
-  if (!reduced) {
-    // Start at a muted grey that still passes AA for large text (≈3.6:1), then darken to ink word by word
-    gsap.fromTo("#quote-words .qw", { color: "#84817a" }, {
-      color: "#080808", stagger: 0.05, ease: "none",
-      scrollTrigger: { trigger: "#quote-words", start: "top 80%", end: "bottom 45%", scrub: true },
-    });
+  const card = document.getElementById("ticket");
+  if (card && !reduced) {
+    const q = (s: string) => [...card.querySelectorAll<HTMLElement>(s)];
+    const open = card.querySelector(".tk-open")!, resolved = card.querySelector(".tk-resolved")!;
+    const stamp = card.querySelector(".tk-stamp")!, caret = card.querySelector(".tk-caret")!;
+    const tilt = matchMedia("(min-width: 1024px)").matches ? 0.6 : 0;
+
+    // Start state: ticket still open, unrated, empty reply
+    gsap.set(card, { y: 60, opacity: 0, rotate: -1.5 });
+    gsap.set(open, { opacity: 1 });
+    gsap.set(resolved, { opacity: 0, scale: 0.6 });
+    gsap.set(q(".tk-event"), { opacity: 0, x: -10 });
+    gsap.set(q(".tk-star-fill"), { scale: 0, transformOrigin: "50% 50%" });
+    gsap.set(q(".tk-score"), { opacity: 0 });
+    gsap.set(q(".tk-word"), { opacity: 0 });
+    gsap.set(q(".tk-meta"), { opacity: 0, y: 8 });
+    gsap.set(stamp, { opacity: 0, scale: 2.4, rotate: -30 });
+
+    gsap.timeline({ scrollTrigger: { trigger: card, start: "top 75%", once: true }, defaults: { ease: "power3.out" } })
+      .to(card, { y: 0, opacity: 1, rotate: tilt, duration: 0.9, ease: "expo.out" })
+      .to(q(".tk-event"), { opacity: 1, x: 0, duration: 0.4, stagger: 0.28 }, "-=0.3")
+      // status flips Open → Resolved, stamp slams down with a little shake
+      .to(open, { opacity: 0, scale: 0.6, duration: 0.25 }, "+=0.15")
+      .to(resolved, { opacity: 1, scale: 1, duration: 0.45, ease: "back.out(3)" }, "<0.1")
+      .to(stamp, { opacity: 1, scale: 1, rotate: -12, duration: 0.35, ease: "power4.in" }, "<")
+      .to(card, { keyframes: { x: [-4, 4, -2, 0] }, duration: 0.25, ease: "none" })
+      // stars pop in one by one
+      .to(q(".tk-star-fill"), { scale: 1, duration: 0.4, ease: "back.out(3)", stagger: 0.12 }, "-=0.05")
+      .to(q(".tk-score"), { opacity: 1, duration: 0.3 }, "-=0.1")
+      // reply "types" in word by word, caret blinking at the end
+      .set(caret, { opacity: 1 })
+      .to(q(".tk-word"), { opacity: 1, duration: 0.01, stagger: 0.055 })
+      .to(q(".tk-meta"), { opacity: 1, y: 0, duration: 0.4, stagger: 0.1 }, "+=0.1");
   }
 </script>
