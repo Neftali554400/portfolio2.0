@@ -1,0 +1,230 @@
+---
+/**
+ * Terminal-style splash screen.
+ * - Only exists with JS: an inline <head> script adds `html.splash-on` (once per browser session,
+ *   or always with `?splash`). Without JS there is no splash at all.
+ * - Prints a boot sequence, then waits for Enter / click / tap. Esc skips.
+ * - While open, the page behind is `inert`; focus starts on the Enter key.
+ * - Reduced motion: everything is printed instantly and the exit is a simple fade.
+ * - The "Welcome." banner is static (not typed) so it paints first and keeps LCP fast.
+ */
+import Logo from "./ui/Logo.astro";
+import { profile } from "../data/profile";
+
+const status = [
+  { label: "Loading WordPress care toolkit", result: "done" },
+  { label: "Running site health check", result: "100%", progress: true },
+  { label: "Connecting with clients", result: "ok" },
+];
+const intro = `I'm ${profile.firstName} — I keep WordPress sites fast, secure and always fixed.`;
+---
+<div id="splash" class="fixed inset-0 z-[90] items-center justify-center overflow-y-auto bg-ink px-3 py-6 text-[#E6EDF3] md:px-6" role="dialog" aria-modal="true" aria-labelledby="splash-title" aria-describedby="splash-hint">
+  <!-- ambience: grid + glow + scanlines -->
+  <div class="pointer-events-none absolute inset-0" aria-hidden="true">
+    <div class="absolute inset-0 bg-[radial-gradient(60%_50%_at_50%_35%,rgb(250_108_65/0.16),transparent_70%)]"></div>
+    <div class="absolute inset-0 bg-[linear-gradient(to_right,rgb(255_255_255/0.035)_1px,transparent_1px),linear-gradient(to_bottom,rgb(255_255_255/0.035)_1px,transparent_1px)] bg-[size:48px_48px] [mask-image:radial-gradient(ellipse_70%_70%_at_50%_45%,#000,transparent)]"></div>
+    <div class="splash-scan absolute inset-0"></div>
+  </div>
+
+  <div class="splash-window relative w-full max-w-[760px] overflow-hidden rounded-2xl border border-white/10 bg-[#0E1116] shadow-[0_40px_120px_-30px_rgb(0_0_0/0.9),0_0_0_1px_rgb(255_255_255/0.02)]">
+    <!-- title bar -->
+    <div class="flex items-center gap-3 border-b border-white/[0.07] bg-white/[0.03] px-4 py-3">
+      <span class="flex gap-1.5" aria-hidden="true">
+        <span class="size-3 rounded-full bg-[#ff5f57]"></span><span class="size-3 rounded-full bg-[#febc2e]"></span><span class="size-3 rounded-full bg-[#28c840]"></span>
+      </span>
+      <p class="flex-1 truncate text-center font-mono text-xs text-white/60">guest@michael-obinali: ~ — zsh — 80×24</p>
+      <span class="w-[52px]" aria-hidden="true"></span>
+    </div>
+
+    <!-- terminal body -->
+    <div class="font-mono text-[12.5px] leading-[1.75] md:text-sm">
+      <div class="px-5 pt-6 pb-2 md:px-8 md:pt-8">
+        <Logo class="h-9 md:h-11" />
+        <p id="splash-login" class="mt-5 text-white/60">Last login: today on ttys001</p>
+        <h2 id="splash-title" class="mt-3 font-mono text-[clamp(2rem,1.2rem+3.6vw,3.25rem)] leading-none font-semibold tracking-tight text-white">
+          Welcome<span class="text-accent">.</span>
+        </h2>
+      </div>
+
+      <div id="splash-log" class="space-y-0.5 px-5 pt-4 pb-6 md:px-8 md:pb-8">
+        <p class="splash-line" data-kind="cmd"><span class="text-[#3FB950]">guest@michael</span><span class="text-white/60">:</span><span class="text-[#79c0ff]">~</span><span class="text-white/60">$ </span><span class="typed" data-text="./welcome.sh --guest">./welcome.sh --guest</span></p>
+
+        {status.map((s) => (
+          <p class="splash-line flex items-baseline gap-2" data-kind="status">
+            <span class="text-accent">›</span>
+            <span class="shrink-0 text-white/80">{s.label}</span>
+            {s.progress ? (
+              <span class="ml-auto flex shrink-0 items-baseline gap-2">
+                <span class="splash-bar tracking-[-0.18em] text-accent sm:tracking-normal" aria-hidden="true">[<span class="bar-fill">██████████</span><span class="bar-empty text-white/15"></span>]</span>
+                <span class="splash-result text-[#3FB950]" data-final={s.result}>{s.result}</span>
+              </span>
+            ) : (
+              <>
+                <span class="splash-leader mx-1 hidden h-px flex-1 origin-left translate-y-[-0.3em] border-b border-dotted border-white/20 sm:block" aria-hidden="true"></span>
+                <span class="splash-result ml-auto shrink-0 text-[#3FB950] sm:ml-0">{s.result}</span>
+              </>
+            )}
+          </p>
+        ))}
+
+        <p class="splash-line pt-3 text-white" data-kind="out"><span class="typed" data-text={intro}>{intro}</span></p>
+
+        <p class="splash-line pt-4" data-kind="prompt" id="splash-hint">
+          <span class="text-white/60">Press </span><kbd class="rounded border border-white/20 bg-white/5 px-1.5 py-0.5 text-[0.85em] text-white">ENTER</kbd><span class="text-white/60"> to launch the site</span><span class="splash-cursor ml-1 inline-block h-[1.1em] w-[0.6em] translate-y-[0.2em] bg-accent" aria-hidden="true"></span>
+        </p>
+
+        <!-- launch output (filled on Enter) -->
+        <p class="splash-launch hidden pt-2"><span class="text-[#3FB950]">guest@michael</span><span class="text-white/60">:</span><span class="text-[#79c0ff]">~</span><span class="text-white/60">$ </span><span class="launch-cmd"></span></p>
+      </div>
+
+      <!-- actions -->
+      <div class="splash-actions flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.07] bg-white/[0.02] px-5 py-4 md:px-8">
+        <p class="text-xs text-white/60">Press <kbd class="text-white/70">Esc</kbd> to skip</p>
+        <button id="splash-enter" type="button" class="group inline-flex min-h-12 items-center gap-3 rounded-xl border-b-4 border-[#c2441a] bg-accent px-6 py-2.5 font-sans text-base font-semibold text-ink shadow-[0_10px_30px_-10px_rgb(250_108_65/0.7)] transition-[transform,background-color,border-width] duration-150 hover:-translate-y-0.5 hover:bg-[#ff7b52] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white active:translate-y-0.5 active:border-b-2">
+          Enter
+          <span class="grid size-7 place-items-center rounded-md bg-ink/15 text-lg leading-none" aria-hidden="true">⏎</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  #splash { display: none; }
+  :global(html.splash-on) #splash { display: flex; }
+  /* Lines start hidden only when we're going to animate them */
+  :global(html.js-motion) .splash-line { visibility: hidden; }
+  :global(html.js-motion) .splash-actions { opacity: 0; transform: translateY(8px); }
+  .splash-cursor { animation: blink-cursor 1s steps(1) infinite; }
+  @keyframes blink-cursor { 50% { opacity: 0; } }
+  .splash-scan {
+    background: repeating-linear-gradient(to bottom, rgb(255 255 255 / 0.025) 0 1px, transparent 1px 3px);
+    mix-blend-mode: overlay;
+  }
+  @media (prefers-reduced-motion: reduce) { .splash-cursor { animation: none; } }
+</style>
+
+<script>
+  import { gsap, ScrollTrigger, lenis, reduced } from "../scripts/motion";
+
+  const root = document.documentElement;
+  const splash = document.getElementById("splash");
+
+  if (splash && root.classList.contains("splash-on")) {
+    const enterBtn = document.getElementById("splash-enter") as HTMLButtonElement;
+    const lines = [...splash.querySelectorAll<HTMLElement>(".splash-line")];
+    const actions = splash.querySelector<HTMLElement>(".splash-actions")!;
+    const launchLine = splash.querySelector<HTMLElement>(".splash-launch")!;
+    const launchCmd = splash.querySelector<HTMLElement>(".launch-cmd")!;
+    const behind = [...document.body.children].filter((el) => el !== splash && el.tagName !== "SCRIPT") as HTMLElement[];
+    let launched = false;
+    let cancelled = false;
+
+    // Lock the page behind the dialog
+    behind.forEach((el) => (el.inert = true));
+    document.body.style.overflow = "hidden";
+    lenis?.stop();
+
+    // Live "Last login" line
+    const login = splash.querySelector("#splash-login");
+    if (login) login.textContent = `Last login: ${new Date().toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })} on ttys001`;
+
+    enterBtn.focus({ preventScroll: true });
+
+    const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+    /** Types text into el; `stop` lets the boot sequence be cut short when the visitor launches early */
+    const type = async (el: HTMLElement, text: string, speed: number, stop: () => boolean = () => false) => {
+      el.textContent = "";
+      for (let i = 0; i < text.length && !stop(); i++) { el.textContent += text[i]; await sleep(speed); }
+      el.textContent = text;
+    };
+    const bootStopped = () => cancelled;
+
+    const boot = async () => {
+      if (reduced) { actions.style.opacity = "1"; actions.style.transform = "none"; return; }
+      for (const line of lines) {
+        if (cancelled) return;
+        const kind = line.dataset.kind;
+        line.style.visibility = "visible";
+        if (kind === "cmd" || kind === "out") {
+          const t = line.querySelector<HTMLElement>(".typed")!;
+          await type(t, t.dataset.text!, kind === "cmd" ? 34 : 13, bootStopped);
+          await sleep(kind === "cmd" ? 220 : 160);
+        } else if (kind === "status") {
+          const result = line.querySelector<HTMLElement>(".splash-result")!;
+          const leader = line.querySelector<HTMLElement>(".splash-leader");
+          const fill = line.querySelector<HTMLElement>(".bar-fill");
+          const empty = line.querySelector<HTMLElement>(".bar-empty");
+          result.style.visibility = "hidden";
+          if (fill && empty) {
+            for (let n = 0; n <= 10 && !cancelled; n++) {
+              fill.textContent = "█".repeat(n); empty.textContent = "░".repeat(10 - n);
+              result.style.visibility = "visible"; result.textContent = `${n * 10}%`;
+              await sleep(55);
+            }
+            empty.textContent = "";
+          } else if (leader) {
+            gsap.fromTo(leader, { scaleX: 0 }, { scaleX: 1, duration: 0.28, ease: "power2.out" });
+            await sleep(300);
+          }
+          result.style.visibility = "visible";
+          gsap.fromTo(result, { opacity: 0, x: -4 }, { opacity: 1, x: 0, duration: 0.2 });
+          await sleep(140);
+        } else {
+          gsap.from(line, { opacity: 0, y: 6, duration: 0.3 });
+        }
+      }
+      gsap.to(actions, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" });
+    };
+
+    const finish = () => {
+      root.classList.remove("splash-on");
+      root.classList.add("splash-done");
+      try { sessionStorage.setItem("splash-seen", "1"); } catch {}
+      behind.forEach((el) => (el.inert = false));
+      document.body.style.overflow = "";
+      lenis?.start();
+      splash.remove();
+      const h1 = document.querySelector<HTMLElement>("#top h1");
+      if (h1) { h1.setAttribute("tabindex", "-1"); h1.focus({ preventScroll: true }); }
+      ScrollTrigger.refresh();
+    };
+
+    const launch = async (skip = false) => {
+      if (launched) return;
+      launched = true;
+      cancelled = true;
+      // reveal everything that hadn't printed yet
+      lines.forEach((l) => (l.style.visibility = "visible"));
+      splash.querySelectorAll<HTMLElement>(".typed").forEach((t) => (t.textContent = t.dataset.text!));
+      splash.querySelectorAll<HTMLElement>(".splash-result").forEach((r) => { r.style.visibility = "visible"; r.style.opacity = "1"; if (r.dataset.final) r.textContent = r.dataset.final; });
+      splash.querySelectorAll<HTMLElement>(".bar-fill").forEach((f) => (f.textContent = "██████████"));
+      splash.querySelectorAll<HTMLElement>(".bar-empty").forEach((e) => (e.textContent = ""));
+      splash.querySelector<HTMLElement>(".splash-cursor")?.remove();
+      enterBtn.disabled = true;
+
+      if (reduced || skip) {
+        await gsap.to(splash, { autoAlpha: 0, duration: reduced ? 0.2 : 0.3 });
+        return finish();
+      }
+      launchLine.classList.remove("hidden");
+      await type(launchCmd, "launch --site", 28);
+      // launching… then the terminal zooms back and the whole screen lifts away like a curtain
+      await sleep(180);
+      gsap.timeline({ onComplete: finish })
+        .to(".splash-window", { scale: 0.94, opacity: 0, duration: 0.45, ease: "power3.in" })
+        .to(splash, { yPercent: -100, duration: 0.75, ease: "expo.inOut" }, "-=0.15");
+    };
+
+    const startLaunch = (skip = false) => void launch(skip);
+    enterBtn.addEventListener("click", () => startLaunch());
+    document.addEventListener("keydown", (e) => {
+      if (launched || !root.classList.contains("splash-on")) return;
+      if (e.key === "Enter" && e.target !== enterBtn) { e.preventDefault(); startLaunch(); }
+      if (e.key === "Escape") { e.preventDefault(); startLaunch(true); }
+      if (e.key === "Tab") { e.preventDefault(); enterBtn.focus(); } // keep focus in the dialog
+    });
+
+    boot();
+  }
+</script>

@@ -52,7 +52,15 @@ const ogImage = new URL("/og.png", Astro.site);
     })} />
     <!-- Enable motion-dependent hidden states only when JS runs and the user allows motion -->
     <script is:inline>
-      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("js-motion");
+      (function () {
+        var d = document.documentElement;
+        if (!matchMedia("(prefers-reduced-motion: reduce)").matches) d.classList.add("js-motion");
+        // Terminal splash: once per browser session (force with ?splash, disable with ?nosplash or window.__NO_SPLASH__)
+        try {
+          var q = location.search, force = /[?&]splash\b/.test(q), off = /[?&]nosplash\b/.test(q) || window.__NO_SPLASH__;
+          if (!off && (force || !sessionStorage.getItem("splash-seen"))) d.classList.add("splash-on");
+        } catch (e) {}
+      })();
     </script>
   </head>
   <body class="grain overflow-x-clip">

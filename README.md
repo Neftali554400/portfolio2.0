@@ -55,7 +55,8 @@ tests/site.spec.ts          Playwright
 ```
 
 ## Motion & accessibility
-- Intro and hero line reveal are pure CSS, so they never wait on JavaScript (fast LCP).
+- **Terminal splash** (`src/components/Splash.astro`): prints a boot sequence and waits for **Enter** (click/tap the key, or press Enter; **Esc** skips). Shown once per browser session — add `?splash` to the URL to force it, `?nosplash` to disable it. No JS → no splash. The page behind is `inert` while it's open, and hero animations start after launch.
+- Hero line reveal is pure CSS, so it never waits on JavaScript (fast LCP).
 - Hero: interactive canvas dot grid (glows/pushes around the cursor, periodic scan pulse), floating glass stat cards with mouse parallax, hand-drawn underline. The canvas starts after first paint and pauses when off-screen or the tab is hidden.
 - Scroll reveals, counters, parallax, pinned Process scroll and the word-by-word quote use GSAP ScrollTrigger.
 - Custom cursor, magnetic buttons and 3D tilt run only on fine-pointer (mouse) devices.

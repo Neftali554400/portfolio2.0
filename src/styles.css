@@ -66,6 +66,8 @@
   }
   ::selection { background: var(--color-accent); color: var(--color-ink); }
   :focus-visible { outline: 2px solid var(--color-ink); outline-offset: 3px; border-radius: 6px; }
+  /* programmatic focus targets (e.g. the hero heading after the splash) are not interactive: no ring */
+  [tabindex="-1"]:focus { outline: none; }
   .on-dark :focus-visible, .on-dark:focus-visible { outline-color: var(--color-accent); }
   summary { list-style: none; cursor: pointer; }
   summary::-webkit-details-marker { display: none; }
@@ -101,15 +103,16 @@ html.lenis, html.lenis body { height: auto; }
 @keyframes drift-b { 0%,100% { transform: translate(0,0) scale(1.1); } 50% { transform: translate(-10%, 8%) scale(0.9); } }
 @keyframes drift-c { 0%,100% { transform: translate(0,0) rotate(0deg); } 50% { transform: translate(6%, 10%) rotate(40deg); } }
 
-/* Intro + hero line reveal: pure CSS so it never waits on JS (keeps LCP fast) */
-@keyframes intro-out { to { transform: translateY(-100%); } }
-@keyframes intro-name { from { transform: translateY(110%); } to { transform: translateY(0); } }
+/* Hero line reveal: pure CSS so it never waits on JS (keeps LCP fast) */
 @keyframes line-up { from { transform: translateY(105%); } to { transform: translateY(0); } }
 @keyframes fade-up { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
-.intro { animation: intro-out 0.6s var(--ease-out-expo) 0.75s forwards; }
-.intro-name { animation: intro-name 0.6s var(--ease-out-expo) 0.05s both; }
 .hero-line > span { display: inline-block; animation: line-up 0.9s var(--ease-out-expo) both; animation-delay: calc(0.9s + var(--i) * 0.08s); }
 .hero-fade { animation: fade-up 0.8s var(--ease-out-expo) both; animation-delay: calc(1.15s + var(--i, 0) * 0.08s); }
+/* While the terminal splash is open, hold the hero animations; after launch, play them with short delays */
+.splash-on .hero-line > span, .splash-on .hero-fade, .splash-on .hero-underline path { animation: none !important; }
+.splash-done .hero-line > span { animation-delay: calc(0.2s + var(--i) * 0.08s); }
+.splash-done .hero-fade { animation-delay: calc(0.5s + var(--i, 0) * 0.08s); }
+.splash-done .hero-underline path { animation-delay: 0.85s !important; }
 
 /* Animated gradient border (closing CTA) */
 @property --angle { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
@@ -120,8 +123,7 @@ html.lenis, html.lenis body { height: auto; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .intro { display: none; }
-  .hero-line > span, .hero-fade, .intro-name { animation: none !important; }
+  .hero-line > span, .hero-fade { animation: none !important; }
   .marquee-track, .gradient-border, [class*="animate-blob"] { animation: none !important; }
   .js-motion [data-reveal] { opacity: 1; transform: none; }
   .js-motion [data-reveal-img] { clip-path: none; }
