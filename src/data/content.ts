@@ -18,9 +18,9 @@ export const services: Service[] = [
   {
     id: "cs",
     icon: "heart",
-    title: "Client Success & Support",
-    text: "Clear, calm communication from first report to final fix — so clients always know what's happening and why.",
-    skills: ["Ticket handling & triage", "Proactive status updates", "Monthly care reports", "Onboarding new sites"],
+    title: "Client Success & Agency Support",
+    text: "Clear, calm communication from first report to final fix — for direct clients and white-label agency partners, so everyone knows what's happening and why.",
+    skills: ["White-label agency accounts", "Ticket handling & triage", "Proactive status updates", "Monthly care reports"],
   },
   {
     id: "growing",
@@ -73,7 +73,7 @@ export const work: CaseStudy[] = [
   },
   {
     id: "speed",
-    client: "[Agency client site]",
+    client: "[White-label agency partner]",
     tag: "Performance",
     title: "From a slow, heavy site to green Core Web Vitals",
     problem: "Pages took 6+ seconds to load on mobile and leads were bouncing before the form appeared.",
@@ -129,5 +129,6 @@ export const faqs: Faq[] = [
   { q: "How fast can you fix a broken site?", a: "Urgent issues like a down site, broken checkout or hacked pages come first: I can usually restore service quickly from a backup, then find and fix the root cause so it doesn't happen again." },
   { q: "Which tools do you use?", a: "WordPress and WooCommerce with WP-CLI, cPanel, Cloudflare, Wordfence, UpdraftPlus, Query Monitor and PageSpeed Insights — plus HubSpot, Jira and Slack for client communication." },
   { q: "Where do QA and AI fit in?", a: "They're skills I'm actively building. I test sites before and after updates (including my first automated checks with Playwright and Cypress) and use AI to speed up diagnosis and draft replies — always reviewed by me before anything reaches a client." },
-  { q: "What kind of work do you take on?", a: "Ongoing WordPress care plans, one-off fixes and clean-ups, and customer success roles focused on WordPress maintenance and support." },
+  { q: "Do you work with agencies?", a: "Yes — at Seahawk I manage multiple white-label agency accounts. The agency keeps the client relationship and branding; I keep their clients' WordPress sites maintained, fixed and reported on behind the scenes." },
+  { q: "What kind of work do you take on?", a: "I'm currently a Customer Success Manager at Seahawk. I'm open to conversations about WordPress care, white-label support and customer success roles focused on WordPress maintenance." },
 ];

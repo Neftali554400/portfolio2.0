@@ -45,6 +45,7 @@ const ogImage = new URL("/og.png", Astro.site);
       image: new URL("/og.png", Astro.site).href,
       email: `mailto:${profile.email}`,
       address: { "@type": "PostalAddress", addressLocality: "Jos", addressCountry: "NG" },
+      worksFor: { "@type": "Organization", name: profile.employer.name },
       knowsAbout: ["WordPress site maintenance", "WordPress troubleshooting", "WooCommerce", "Website security", "Website performance", "Customer success", "Quality assurance"],
       // only real profile URLs (placeholders are skipped until filled in)
       sameAs: [profile.linkedin, profile.github].filter((u) => !u.includes("your-handle")),
