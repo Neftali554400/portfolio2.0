@@ -7,8 +7,8 @@ const connect = [
   { label: "GitHub", href: profile.github, ext: true },
   { label: "Book a call", href: profile.booking, ext: true },
 ];
-const field = "peer w-full rounded-2xl border border-line bg-white px-4 py-3.5 text-ink transition-[border-color,box-shadow] duration-200 placeholder:text-muted/70 hover:border-ink/30 focus:border-ink focus:outline-none focus:ring-4 focus:ring-lime/50 aria-[invalid=true]:border-[#b42318]";
-const linkCls = "rounded transition-colors duration-200 hover:text-lime-ink active:text-ink";
+const field = "peer w-full rounded-2xl border border-line bg-white px-4 py-3.5 text-ink transition-[border-color,box-shadow] duration-200 placeholder:text-muted/70 hover:border-ink/30 focus:border-ink focus:outline-none focus:ring-4 focus:ring-accent/50 aria-[invalid=true]:border-[#b42318]";
+const linkCls = "rounded transition-colors duration-200 hover:text-accent-ink active:text-ink";
 ---
 <footer id="contact" class="pt-20 lg:pt-28">
   <div class="wrap">
@@ -58,7 +58,7 @@ const linkCls = "rounded transition-colors duration-200 hover:text-lime-ink acti
           <h3 class="text-sm font-medium text-muted">Connect</h3>
           <ul class="mt-4 space-y-2.5">{connect.map((l) => <li><a href={l.href} class={linkCls} target={l.ext ? "_blank" : undefined} rel={l.ext ? "noopener" : undefined}>{l.label}</a></li>)}</ul>
         </div>
-        <a href={`mailto:${profile.email}`} class="col-span-full mt-4 block font-display text-[clamp(1.5rem,1rem+2vw,2.25rem)] font-semibold tracking-tight break-all underline decoration-lime decoration-4 underline-offset-8 transition-colors hover:text-lime-ink active:text-ink">{profile.email}</a>
+        <a href={`mailto:${profile.email}`} class="col-span-full mt-4 block font-display text-[clamp(1.5rem,1rem+2vw,2.25rem)] font-semibold tracking-tight break-all underline decoration-accent decoration-4 underline-offset-8 transition-colors hover:text-accent-ink active:text-ink">{profile.email}</a>
       </div>
     </div>
 
@@ -110,7 +110,7 @@ const linkCls = "rounded transition-colors duration-200 hover:text-lime-ink acti
       if (!res.ok) throw new Error();
       form.reset();
       status.textContent = "Thanks — message sent. I'll be in touch soon.";
-      status.className = "text-sm text-lime-ink font-medium";
+      status.className = "text-sm text-accent-ink font-medium";
     } catch {
       status.textContent = "Something went wrong. Please email me directly.";
       status.className = "text-sm text-[#b42318]";

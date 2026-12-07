@@ -3,9 +3,9 @@ interface Props { n: string; label: string; dark?: boolean; class?: string }
 const { n, label, dark = false, class: cls = "" } = Astro.props;
 ---
 <p class:list={["section-label inline-flex items-center gap-3 font-display text-sm font-medium tracking-wide", dark ? "text-base/70" : "text-muted", cls]} data-reveal>
-  <span class:list={["tabular-nums", dark ? "text-lime" : "text-ink"]}>{n}</span>
+  <span class:list={["tabular-nums", dark ? "text-accent" : "text-ink"]}>{n}</span>
   <span class="relative block h-px w-10 overflow-hidden" aria-hidden="true">
-    <span class:list={["label-line absolute inset-0 origin-left", dark ? "bg-lime" : "bg-ink"]}></span>
+    <span class:list={["label-line absolute inset-0 origin-left", dark ? "bg-accent" : "bg-ink"]}></span>
   </span>
   {label}
 </p>

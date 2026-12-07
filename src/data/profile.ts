@@ -7,8 +7,9 @@
 import type { Link, Stat } from "./types";
 
 export const profile = {
-  name: "Your Name", // TODO
-  initials: "YN", // TODO — used in the logo mark
+  name: "Michael Neftali",
+  firstName: "Michael",
+  initials: "MN",
   title: "Customer Success Manager | AI Builder | QA Engineer",
   city: "[City, Country]", // TODO
   /** IANA timezone for the live clock tile, e.g. "Europe/London", "America/New_York". */
@@ -40,7 +41,7 @@ export const nav: Link[] = [
 export const hero = {
   badge: "Customer Success × AI × QA",
   // Each string is one animated line of the H1.
-  lines: [`${profile.name} —`, "I keep customers happy,", "products reliable", "and workflows smart."],
+  lines: [`${profile.firstName} —`, "I keep customers happy,", "products reliable", "and workflows smart."],
   sub: "I pair customer-first account management with AI automation and test engineering — so your clients stay longer and your product breaks less.",
   trust: ["Client-first", "Quality-obsessed", "AI-powered"],
 };

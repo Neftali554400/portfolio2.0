@@ -3,17 +3,17 @@
 @import "@fontsource-variable/inter/wght.css";
 
 @theme {
-  /* Palette: warm off-white base, near-black ink, one lime accent */
-  --color-base: #f7f6f2;
-  --color-base-2: #efede6;
-  --color-line: #e2dfd5;
-  --color-ink: #0d0d0c;
-  --color-ink-2: #1a1a18;
-  --color-ink-3: #262623;
+  /* Palette: warm off-white base, near-black ink, one accent accent */
+  --color-base: #FDFDFD;
+  --color-base-2: #F0EDE6;
+  --color-line: #E4DFD5;
+  --color-ink: #080808;
+  --color-ink-2: #151413;
+  --color-ink-3: #22201E;
   --color-muted: #5d5b55; /* 6.3:1 on base */
-  --color-lime: #c6f24e;
-  --color-lime-2: #b3e033;
-  --color-lime-ink: #3d5a00; /* accent text on light: 7.4:1 */
+  --color-accent: #FA6C41;
+  --color-accent-2: #FF5F0F;
+  --color-accent-ink: #B23C14; /* accent text on light: 5.8:1 on base, 5.1:1 on sand */
 
   --font-display: "Space Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
@@ -64,9 +64,9 @@
     line-height: 1.7;
     -webkit-font-smoothing: antialiased;
   }
-  ::selection { background: var(--color-lime); color: var(--color-ink); }
+  ::selection { background: var(--color-accent); color: var(--color-ink); }
   :focus-visible { outline: 2px solid var(--color-ink); outline-offset: 3px; border-radius: 6px; }
-  .on-dark :focus-visible, .on-dark:focus-visible { outline-color: var(--color-lime); }
+  .on-dark :focus-visible, .on-dark:focus-visible { outline-color: var(--color-accent); }
   summary { list-style: none; cursor: pointer; }
   summary::-webkit-details-marker { display: none; }
 }
@@ -115,7 +115,7 @@ html.lenis, html.lenis body { height: auto; }
 @property --angle { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
 @keyframes spin-angle { to { --angle: 360deg; } }
 .gradient-border {
-  background: conic-gradient(from var(--angle), transparent 0 60%, var(--color-lime) 75%, transparent 90%);
+  background: conic-gradient(from var(--angle), transparent 0 60%, var(--color-accent) 75%, transparent 90%);
   animation: spin-angle 6s linear infinite;
 }
 

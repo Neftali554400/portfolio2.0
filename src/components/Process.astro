@@ -13,7 +13,7 @@ import { process } from "../data/content";
         </div>
         <div class="hidden w-64 lg:block" aria-hidden="true">
           <div class="flex justify-between text-xs text-base/60"><span>Listen</span><span>Improve</span></div>
-          <div class="mt-2 h-1 overflow-hidden rounded-full bg-white/10"><div id="process-bar" class="h-full origin-left scale-x-0 rounded-full bg-lime"></div></div>
+          <div class="mt-2 h-1 overflow-hidden rounded-full bg-white/10"><div id="process-bar" class="h-full origin-left scale-x-0 rounded-full bg-accent"></div></div>
         </div>
       </div>
     </div>
@@ -24,7 +24,7 @@ import { process } from "../data/content";
           <li class="relative flex flex-col overflow-hidden rounded-[var(--radius-card)] border border-white/10 bg-ink-2 p-6 md:p-10 lg:h-[56vh] lg:min-h-[420px] lg:w-[min(44vw,560px)]" data-reveal>
             <span class="display text-[clamp(4rem,3rem+5vw,9rem)] leading-none text-white/[0.07]" aria-hidden="true">0{i + 1}</span>
             <div class="mt-auto">
-              <p class="text-sm text-lime">Step {i + 1}</p>
+              <p class="text-sm text-accent">Step {i + 1}</p>
               <h3 class="mt-2 font-display text-[clamp(1.75rem,1.3rem+1.6vw,2.75rem)] leading-none font-semibold tracking-tight">{s.title}</h3>
               <p class="mt-4 max-w-md text-base/75">{s.text}</p>
               <ul class="mt-6 flex flex-wrap gap-2">

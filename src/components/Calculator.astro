@@ -7,7 +7,7 @@ const fmt = (n: number) => n.toLocaleString("en-US");
 const fill = ((m.initial - m.min) / (m.max - m.min)) * 100;
 ---
 <section id="impact" class="section on-dark relative overflow-hidden bg-ink text-base">
-  <div class="pointer-events-none absolute -top-40 right-[-10%] size-[620px] rounded-full bg-lime/15 blur-[120px]" aria-hidden="true" data-parallax="10"></div>
+  <div class="pointer-events-none absolute -top-40 right-[-10%] size-[620px] rounded-full bg-accent/15 blur-[120px]" aria-hidden="true" data-parallax="10"></div>
   <div class="wrap relative">
     <div class="grid gap-6 lg:grid-cols-12 lg:items-end">
       <div class="lg:col-span-7">
@@ -25,7 +25,7 @@ const fill = ((m.initial - m.min) / (m.max - m.min)) * 100;
             {Object.entries(modes).map(([key, v], i) => (
               <label class="relative">
                 <input type="radio" name="mode" value={key} checked={i === 0} class="peer sr-only" />
-                <span class="inline-flex min-h-11 cursor-pointer items-center rounded-full px-5 text-sm font-medium text-base/70 transition-colors duration-300 peer-checked:bg-lime peer-checked:text-ink peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-lime hover:text-base peer-checked:hover:text-ink">{v.label}</span>
+                <span class="inline-flex min-h-11 cursor-pointer items-center rounded-full px-5 text-sm font-medium text-base/70 transition-colors duration-300 peer-checked:bg-accent peer-checked:text-ink peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent hover:text-base peer-checked:hover:text-ink">{v.label}</span>
               </label>
             ))}
           </div>
@@ -33,7 +33,7 @@ const fill = ((m.initial - m.min) / (m.max - m.min)) * 100;
 
         <div class="mt-10 flex items-end justify-between gap-4">
           <label for="volume" class="text-lg font-medium">How many per month?</label>
-          <output id="volume-out" for="volume" class="display text-5xl text-lime">{fmt(m.initial)}</output>
+          <output id="volume-out" for="volume" class="display text-5xl text-accent">{fmt(m.initial)}</output>
         </div>
         <input id="volume" name="volume" type="range" min={m.min} max={m.max} step={m.step} value={m.initial} aria-describedby="volume-unit"
           class="range mt-6 w-full cursor-pointer" style={`--fill:${fill}%`} />
@@ -42,7 +42,7 @@ const fill = ((m.initial - m.min) / (m.max - m.min)) * 100;
         </div>
       </div>
 
-      <div class="relative overflow-hidden rounded-[var(--radius-card)] bg-lime p-6 text-ink md:p-10 lg:col-span-5" data-reveal aria-live="polite">
+      <div class="relative overflow-hidden rounded-[var(--radius-card)] bg-accent p-6 text-ink md:p-10 lg:col-span-5" data-reveal aria-live="polite">
         <p class="text-sm font-medium">Estimated time saved</p>
         <p class="display mt-2 text-[clamp(3.5rem,2.5rem+4vw,6rem)]"><span data-out="monthly">{fmt(initial.monthly)}</span><span class="text-2xl"> hrs</span></p>
         <p class="text-sm">per month</p>
@@ -60,9 +60,9 @@ const fill = ((m.initial - m.min) / (m.max - m.min)) * 100;
 </section>
 
 <style>
-  .range { appearance: none; height: 6px; border-radius: 9999px; background: linear-gradient(var(--color-lime), var(--color-lime)) no-repeat 0 / var(--fill, 22%) 100%, rgb(255 255 255 / 0.12); }
-  .range::-webkit-slider-thumb { appearance: none; width: 28px; height: 28px; border-radius: 9999px; background: var(--color-lime); border: 5px solid var(--color-ink); box-shadow: 0 0 0 1px var(--color-lime); transition: transform 0.2s var(--ease-spring); }
-  .range::-moz-range-thumb { width: 18px; height: 18px; border-radius: 9999px; background: var(--color-lime); border: 5px solid var(--color-ink); }
+  .range { appearance: none; height: 6px; border-radius: 9999px; background: linear-gradient(var(--color-accent), var(--color-accent)) no-repeat 0 / var(--fill, 22%) 100%, rgb(255 255 255 / 0.12); }
+  .range::-webkit-slider-thumb { appearance: none; width: 28px; height: 28px; border-radius: 9999px; background: var(--color-accent); border: 5px solid var(--color-ink); box-shadow: 0 0 0 1px var(--color-accent); transition: transform 0.2s var(--ease-spring); }
+  .range::-moz-range-thumb { width: 18px; height: 18px; border-radius: 9999px; background: var(--color-accent); border: 5px solid var(--color-ink); }
   .range:hover::-webkit-slider-thumb { transform: scale(1.12); }
   .range:active::-webkit-slider-thumb { transform: scale(0.95); }
 </style>

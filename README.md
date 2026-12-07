@@ -23,7 +23,8 @@ npm run preview    # serve the built site
 | Services, case studies, process steps, testimonial, FAQs, bento terminal/chat lines | `src/data/content.ts` |
 | Your portrait | replace `src/assets/portrait.png` (transparent PNG works best) |
 | Social share image | replace `public/og.png` (1200×630) |
-| Favicon / iOS icon | `public/favicon.svg`, `public/apple-touch-icon.png` |
+| Logo (animated cursor, used in nav + intro) | `src/assets/logo-animated.svg` — rendered by `src/components/ui/Logo.astro` |
+| Favicon / iOS icon | `public/favicon.svg`, `public/favicon-32.png`, `public/apple-touch-icon.png` (from the Neftali logo kit) |
 | Domain (canonical, sitemap, OG URLs) | `SITE_URL` in `astro.config.mjs` or `SITE_URL=https://… npm run build` |
 | Colours, fonts, radii, easing | `@theme` block in `src/styles.css` |
 | Impact calculator assumptions | `src/scripts/impact.ts` (+ the disclaimer in `Calculator.astro`) |
@@ -55,6 +56,7 @@ tests/site.spec.ts          Playwright
 
 ## Motion & accessibility
 - Intro and hero line reveal are pure CSS, so they never wait on JavaScript (fast LCP).
+- Hero: interactive canvas dot grid (glows/pushes around the cursor, periodic scan pulse), floating glass stat cards with mouse parallax, hand-drawn underline. The canvas starts after first paint and pauses when off-screen or the tab is hidden.
 - Scroll reveals, counters, parallax, pinned Process scroll and the word-by-word quote use GSAP ScrollTrigger.
 - Custom cursor, magnetic buttons and 3D tilt run only on fine-pointer (mouse) devices.
 - `prefers-reduced-motion: reduce` disables Lenis, parallax, pinning, split-text and the intro; all content is shown statically.

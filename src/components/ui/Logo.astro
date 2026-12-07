@@ -1,0 +1,21 @@
+---
+/**
+ * Michael Neftali animated logo (from LOGO/Neftali-logo-kit.zip), inlined so the
+ * blinking cursor (SVG <animate>) can be paused for prefers-reduced-motion.
+ */
+import raw from "../../assets/logo-animated.svg?raw";
+interface Props { class?: string }
+const { class: cls = "h-9" } = Astro.props;
+const svg = raw
+  .replace(/\swidth="\d+"\sheight="\d+"/, "")
+  .replace("<svg ", `<svg class="logo-svg block h-full w-auto" aria-hidden="true" focusable="false" `)
+  .replace(/\srole="img"/, "")
+  .replace(/<title>.*?<\/title>/, "");
+---
+<span class:list={["inline-block", cls]} set:html={svg} />
+
+<script>
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    document.querySelectorAll<SVGSVGElement>(".logo-svg").forEach((s) => { s.setCurrentTime(0); s.pauseAnimations(); });
+  }
+</script>

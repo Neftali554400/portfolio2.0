@@ -10,12 +10,12 @@ const words = t.quote.split(" ");
       <blockquote class="display max-w-5xl text-[clamp(1.875rem,1.2rem+2.8vw,3.75rem)] leading-[1.12]">
         <p id="quote-words">
           <span class="sr-only">{t.quote}</span>
-          <span class="text-lime-ink" aria-hidden="true">“</span>{words.map((w) => <span class="qw" aria-hidden="true">{w} </span>)}<span class="text-lime-ink" aria-hidden="true">”</span>
+          <span class="text-accent-ink" aria-hidden="true">“</span>{words.map((w) => <span class="qw" aria-hidden="true">{w} </span>)}<span class="text-accent-ink" aria-hidden="true">”</span>
         </p>
       </blockquote>
       <figcaption class="mt-10 flex items-center gap-4" data-reveal>
         <!-- TODO: swap for the client's photo (with permission) -->
-        <span class="grid size-14 place-items-center rounded-full bg-ink font-display font-semibold text-lime" role="img" aria-label={`${t.name} (photo placeholder)`}>{t.initials}</span>
+        <span class="grid size-14 place-items-center rounded-full bg-ink font-display font-semibold text-accent" role="img" aria-label={`${t.name} (photo placeholder)`}>{t.initials}</span>
         <span class="leading-tight">
           <strong class="block font-display text-lg font-semibold">{t.name}</strong>
           <span class="text-sm text-muted">{t.role}</span>
@@ -30,7 +30,7 @@ const words = t.quote.split(" ");
   if (!reduced) {
     // Start at a muted grey that still passes AA for large text (≈3.6:1), then darken to ink word by word
     gsap.fromTo("#quote-words .qw", { color: "#84817a" }, {
-      color: "#0d0d0c", stagger: 0.05, ease: "none",
+      color: "#080808", stagger: 0.05, ease: "none",
       scrollTrigger: { trigger: "#quote-words", start: "top 80%", end: "bottom 45%", scrub: true },
     });
   }

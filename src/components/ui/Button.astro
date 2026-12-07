@@ -8,7 +8,7 @@ interface Props {
 }
 const { href, variant = "primary", magnetic = false, class: cls = "", external = false } = Astro.props;
 const styles = {
-  primary: "bg-lime text-ink hover:bg-lime-2 active:bg-lime-2",
+  primary: "bg-accent text-ink hover:bg-accent-2 active:bg-accent-2",
   dark: "bg-ink text-base hover:bg-ink-3 active:bg-ink-2",
   ghost: "border border-ink/15 bg-white/40 text-ink hover:border-ink/40 hover:bg-white active:bg-base-2",
   "ghost-dark": "border border-base/20 text-base hover:border-base/50 hover:bg-white/5 active:bg-white/10",
@@ -28,7 +28,7 @@ const styles = {
 >
   <span data-magnetic-inner class="inline-flex items-center gap-3">
     <slot />
-    <span class:list={["grid size-8 place-items-center rounded-full transition-transform duration-500 ease-(--ease-spring) group-hover:-rotate-45", variant === "primary" ? "bg-ink text-lime" : variant === "dark" ? "bg-lime text-ink" : "bg-ink/10"]} aria-hidden="true">
+    <span class:list={["grid size-8 place-items-center rounded-full transition-transform duration-500 ease-(--ease-spring) group-hover:-rotate-45", variant === "primary" ? "bg-ink text-accent" : variant === "dark" ? "bg-accent text-ink" : "bg-ink/10"]} aria-hidden="true">
       <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M2 8h11m0 0L8.5 3.5M13 8l-4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
     </span>
   </span>
