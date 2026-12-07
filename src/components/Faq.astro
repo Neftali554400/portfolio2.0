@@ -1,0 +1,58 @@
+---
+import SectionLabel from "./ui/SectionLabel.astro";
+import Button from "./ui/Button.astro";
+import { faqs } from "../data/content";
+import { profile } from "../data/profile";
+---
+<section id="faq" class="section bg-white">
+  <div class="wrap grid gap-12 lg:grid-cols-12">
+    <div class="lg:col-span-5">
+      <div class="lg:sticky lg:top-28">
+        <SectionLabel n="08" label="FAQ" />
+        <h2 class="display mt-6 text-(length:--text-h2)" data-reveal>Good questions.</h2>
+        <p class="mt-6 max-w-sm text-lg text-muted" data-reveal>Something else on your mind? Ask me directly.</p>
+        <div class="mt-8" data-reveal><Button href={profile.booking} external variant="dark">Book a call</Button></div>
+      </div>
+    </div>
+
+    <!-- Native <details>: keyboard-accessible without JS; JS adds smooth height animation. -->
+    <div class="faq border-t border-line lg:col-span-7" data-reveal-group>
+      {faqs.map((f, i) => (
+        <details class="faq-item group border-b border-line" data-reveal>
+          <summary class="flex items-center gap-5 rounded-xl py-6 transition-colors duration-200 hover:text-lime-ink md:py-8">
+            <span class="w-8 shrink-0 font-display text-sm text-muted tabular-nums">{String(i + 1).padStart(2, "0")}</span>
+            <span class="flex-1 font-display text-xl leading-snug font-semibold tracking-tight md:text-2xl">{f.q}</span>
+            <span class="faq-icon grid size-10 shrink-0 place-items-center rounded-full border border-line text-ink transition-[transform,background-color,border-color] duration-500 ease-(--ease-spring) group-open:rotate-45 group-open:border-lime group-open:bg-lime group-hover:border-ink/30" aria-hidden="true">
+              <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14" /></svg>
+            </span>
+          </summary>
+          <div class="faq-body overflow-hidden">
+            <p class="pr-4 pb-8 pl-13 text-muted md:pr-16">{f.a}</p>
+          </div>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>
+
+<script>
+  import { gsap, ScrollTrigger, reduced } from "../scripts/motion";
+  document.querySelectorAll<HTMLDetailsElement>(".faq-item").forEach((d) => {
+    const summary = d.querySelector("summary")!;
+    const body = d.querySelector<HTMLElement>(".faq-body")!;
+    summary.addEventListener("click", (e) => {
+      if (reduced) return; // native toggle
+      e.preventDefault();
+      if (d.dataset.animating) return;
+      d.dataset.animating = "1";
+      const opening = !d.open;
+      if (opening) {
+        d.open = true;
+        gsap.fromTo(body, { height: 0, opacity: 0 }, { height: "auto", opacity: 1, duration: 0.55, ease: "power3.out", onComplete: done });
+      } else {
+        gsap.to(body, { height: 0, opacity: 0, duration: 0.4, ease: "power3.inOut", onComplete: () => { d.open = false; gsap.set(body, { clearProps: "height,opacity" }); done(); } });
+      }
+      function done() { delete d.dataset.animating; ScrollTrigger.refresh(); }
+    });
+  });
+</script>

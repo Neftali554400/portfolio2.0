@@ -1,0 +1,128 @@
+@import "tailwindcss";
+@import "@fontsource-variable/space-grotesk/wght.css";
+@import "@fontsource-variable/inter/wght.css";
+
+@theme {
+  /* Palette: warm off-white base, near-black ink, one lime accent */
+  --color-base: #f7f6f2;
+  --color-base-2: #efede6;
+  --color-line: #e2dfd5;
+  --color-ink: #0d0d0c;
+  --color-ink-2: #1a1a18;
+  --color-ink-3: #262623;
+  --color-muted: #5d5b55; /* 6.3:1 on base */
+  --color-lime: #c6f24e;
+  --color-lime-2: #b3e033;
+  --color-lime-ink: #3d5a00; /* accent text on light: 7.4:1 */
+
+  --font-display: "Space Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+
+  --text-hero: clamp(2.5rem, 1.1rem + 4.9vw, 6rem);
+  --text-h2: clamp(2rem, 1.2rem + 3.4vw, 4.25rem);
+  --text-h3: clamp(1.375rem, 1.1rem + 1vw, 1.875rem);
+
+  --radius-card: 24px;
+  --ease-spring: cubic-bezier(0.22, 1.2, 0.36, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --shadow-raised: 0 1px 2px rgb(30 30 20 / 0.04), 0 12px 32px -12px rgb(30 30 20 / 0.12);
+  --shadow-float: 0 2px 6px rgb(30 30 20 / 0.06), 0 32px 64px -24px rgb(30 30 20 / 0.22);
+}
+
+/* 8px spacing scale lives in Tailwind's default 4px grid: use even steps (2, 4, 6, 8, 10, 12, 16, 20, 24, 32). */
+@utility wrap {
+  width: 100%;
+  max-width: 1360px;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+  @media (width >= 48rem) { padding-inline: 2.5rem; }
+}
+@utility section {
+  padding-block: 5rem;
+  @media (width >= 64rem) { padding-block: 8rem; }
+}
+@utility display {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 0.98;
+  text-wrap: balance;
+}
+@utility card {
+  border-radius: var(--radius-card);
+  border: 1px solid var(--color-line);
+  background: #fff;
+}
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    background: var(--color-base);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: var(--color-lime); color: var(--color-ink); }
+  :focus-visible { outline: 2px solid var(--color-ink); outline-offset: 3px; border-radius: 6px; }
+  .on-dark :focus-visible, .on-dark:focus-visible { outline-color: var(--color-lime); }
+  summary { list-style: none; cursor: pointer; }
+  summary::-webkit-details-marker { display: none; }
+}
+
+/* Lenis */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: hidden; }
+
+/* Grain overlay (fixed, non-interactive) */
+.grain::before {
+  content: "";
+  position: fixed;
+  inset: -50%;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Reveal states — only hidden when JS + motion are available (html.js-motion is set inline in <head>) */
+.js-motion [data-reveal] { opacity: 0; transform: translateY(24px); }
+.js-motion [data-reveal-img] { clip-path: inset(100% 0 0 0); }
+
+/* Marquee */
+@keyframes marquee { to { transform: translateX(-50%); } }
+.marquee-track { animation: marquee 40s linear infinite; }
+.marquee:hover .marquee-track, .marquee:focus-within .marquee-track { animation-play-state: paused; }
+
+/* Hero mesh blobs */
+@keyframes drift-a { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(8%, -6%) scale(1.15); } }
+@keyframes drift-b { 0%,100% { transform: translate(0,0) scale(1.1); } 50% { transform: translate(-10%, 8%) scale(0.9); } }
+@keyframes drift-c { 0%,100% { transform: translate(0,0) rotate(0deg); } 50% { transform: translate(6%, 10%) rotate(40deg); } }
+
+/* Intro + hero line reveal: pure CSS so it never waits on JS (keeps LCP fast) */
+@keyframes intro-out { to { transform: translateY(-100%); } }
+@keyframes intro-name { from { transform: translateY(110%); } to { transform: translateY(0); } }
+@keyframes line-up { from { transform: translateY(105%); } to { transform: translateY(0); } }
+@keyframes fade-up { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+.intro { animation: intro-out 0.6s var(--ease-out-expo) 0.75s forwards; }
+.intro-name { animation: intro-name 0.6s var(--ease-out-expo) 0.05s both; }
+.hero-line > span { display: inline-block; animation: line-up 0.9s var(--ease-out-expo) both; animation-delay: calc(0.9s + var(--i) * 0.08s); }
+.hero-fade { animation: fade-up 0.8s var(--ease-out-expo) both; animation-delay: calc(1.15s + var(--i, 0) * 0.08s); }
+
+/* Animated gradient border (closing CTA) */
+@property --angle { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+@keyframes spin-angle { to { --angle: 360deg; } }
+.gradient-border {
+  background: conic-gradient(from var(--angle), transparent 0 60%, var(--color-lime) 75%, transparent 90%);
+  animation: spin-angle 6s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro { display: none; }
+  .hero-line > span, .hero-fade, .intro-name { animation: none !important; }
+  .marquee-track, .gradient-border, [class*="animate-blob"] { animation: none !important; }
+  .js-motion [data-reveal] { opacity: 1; transform: none; }
+  .js-motion [data-reveal-img] { clip-path: none; }
+}

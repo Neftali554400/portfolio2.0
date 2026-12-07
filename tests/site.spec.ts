@@ -1,0 +1,116 @@
+import { test, expect, type Page } from "@playwright/test";
+
+const SECTIONS = ["about", "services", "work", "process", "faq", "contact"];
+
+async function collectErrors(page: Page) {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+  return errors;
+}
+
+test.describe("navigation", () => {
+  test("desktop nav anchors scroll to their sections", async ({ page, isMobile }) => {
+    test.skip(isMobile, "desktop nav only");
+    await page.goto("/");
+    const nav = page.getByRole("navigation", { name: "Primary" });
+    for (const id of SECTIONS) {
+      await nav.getByRole("link", { name: new RegExp(`^${id}$`, "i") }).click();
+      await expect(page).toHaveURL(new RegExp(`#${id}$`));
+      await expect(page.locator(`#${id}`)).toBeInViewport({ ratio: 0.1, timeout: 4000 });
+    }
+  });
+
+  test("mobile menu opens, traps Escape, and closes on navigation", async ({ page, isMobile }) => {
+    test.skip(!isMobile, "mobile menu only");
+    await page.goto("/");
+    const btn = page.getByRole("button", { name: "Open menu" });
+    await btn.click();
+    await expect(page.getByRole("button", { name: "Close menu" })).toHaveAttribute("aria-expanded", "true");
+    const menu = page.locator("#mobile-menu");
+    await expect(menu).toBeVisible();
+
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#menu-btn")).toHaveAttribute("aria-expanded", "false");
+    await expect(menu).toBeHidden();
+
+    await page.locator("#menu-btn").click();
+    await menu.getByRole("link", { name: /FAQ/ }).click();
+    await expect(page.locator("#menu-btn")).toHaveAttribute("aria-expanded", "false");
+    await expect(page.locator("#faq")).toBeInViewport({ ratio: 0.1, timeout: 4000 });
+  });
+});
+
+test("FAQ accordion toggles open and closed", async ({ page }) => {
+  await page.goto("/#faq");
+  const item = page.locator(".faq-item").first();
+  const answer = item.locator(".faq-body p");
+  await expect(item).not.toHaveAttribute("open", "");
+  await item.locator("summary").click();
+  await expect(item).toHaveAttribute("open", "");
+  await expect(answer).toBeVisible();
+  await page.waitForTimeout(700); // let the height animation finish
+  await item.locator("summary").click();
+  await expect(item).not.toHaveAttribute("open", "", { timeout: 2000 });
+
+  // keyboard
+  await item.locator("summary").focus();
+  await page.keyboard.press("Enter");
+  await expect(item).toHaveAttribute("open", "");
+});
+
+test("contact form validates required fields and email", async ({ page }) => {
+  await page.goto("/#contact");
+  const form = page.locator("#contact-form");
+  await form.getByRole("button", { name: "Send message" }).click();
+
+  for (const id of ["cf-name", "cf-email", "cf-msg"]) {
+    await expect(page.locator(`#${id}`)).toHaveAttribute("aria-invalid", "true");
+    await expect(page.locator(`#${id}-err`)).toBeVisible();
+  }
+  await expect(page.locator("#cf-name")).toBeFocused();
+
+  await page.locator("#cf-name").fill("Ada Lovelace");
+  await page.locator("#cf-email").fill("not-an-email");
+  await page.locator("#cf-msg").fill("Hello, I'd like to talk about onboarding.");
+  await form.getByRole("button", { name: "Send message" }).click();
+  await expect(page.locator("#cf-email")).toHaveAttribute("aria-invalid", "true");
+  await expect(page.locator("#cf-name")).toHaveAttribute("aria-invalid", "false");
+
+  await page.locator("#cf-email").fill("ada@example.com");
+  await form.getByRole("button", { name: "Send message" }).click();
+  await expect(page.locator("#cf-email-err")).toBeHidden();
+  // With the placeholder endpoint the form refuses to POST and says so
+  await expect(page.locator("#cf-status")).toContainText(/not configured|sent|wrong/i);
+});
+
+test("page loads and scrolls without console errors", async ({ page }) => {
+  const errors = await collectErrors(page);
+  await page.goto("/");
+  await page.waitForTimeout(1500);
+  for (let y = 0; y < 30; y++) {
+    await page.mouse.wheel(0, 900);
+    await page.waitForTimeout(80);
+  }
+  await page.waitForTimeout(500);
+  expect(errors).toEqual([]);
+});
+
+test("reduced motion shows all content statically", async ({ browser }) => {
+  const ctx = await browser.newContext({ reducedMotion: "reduce" });
+  const page = await ctx.newPage();
+  await page.goto("/");
+  await expect(page.locator("html")).not.toHaveClass(/js-motion/);
+  await expect(page.locator(".intro")).toBeHidden();
+  const hidden = await page.$$eval("[data-reveal]", (els) => els.filter((e) => getComputedStyle(e).opacity !== "1").length);
+  expect(hidden).toBe(0);
+  await ctx.close();
+});
+
+test("page has one h1, a skip link and alt text on images", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("h1")).toHaveCount(1);
+  await expect(page.getByRole("link", { name: "Skip to content" })).toHaveAttribute("href", "#main");
+  const missingAlt = await page.$$eval("img", (imgs) => imgs.filter((i) => !i.hasAttribute("alt")).length);
+  expect(missingAlt).toBe(0);
+});

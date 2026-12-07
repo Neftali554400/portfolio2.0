@@ -1,0 +1,16 @@
+---
+import { tools } from "../data/profile";
+const row = [...tools, ...tools]; // duplicated for a seamless loop
+---
+<section class="marquee relative overflow-hidden border-y border-line bg-white py-6" aria-label="Tools I work with">
+  <ul class="sr-only">{tools.map((t) => <li>{t}</li>)}</ul>
+  <div class="marquee-track flex w-max items-center gap-12 pr-12" aria-hidden="true">
+    {row.map((t) => (
+      <span class="flex items-center gap-12 font-display text-2xl font-medium whitespace-nowrap text-ink/70 transition-colors hover:text-ink md:text-3xl">
+        {t}<span class="size-2 rotate-45 bg-lime"></span>
+      </span>
+    ))}
+  </div>
+  <div class="pointer-events-none absolute inset-y-0 left-0 w-16 bg-gradient-to-r from-white md:w-32"></div>
+  <div class="pointer-events-none absolute inset-y-0 right-0 w-16 bg-gradient-to-l from-white md:w-32"></div>
+</section>

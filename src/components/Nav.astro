@@ -1,0 +1,119 @@
+---
+import Button from "./ui/Button.astro";
+import { nav, profile } from "../data/profile";
+---
+<header id="site-nav" class="fixed inset-x-0 top-0 z-50 px-3 pt-3 transition-[padding] duration-500 md:px-6 data-[scrolled]:pt-2">
+  <div class="nav-shell mx-auto flex max-w-[1360px] items-center justify-between gap-4 rounded-full border border-transparent px-4 py-3 transition-[background-color,border-color,padding,box-shadow,backdrop-filter] duration-500 ease-(--ease-out-expo) md:px-5">
+    <a href="#top" class="group flex items-center gap-2.5 rounded-full" aria-label={`${profile.name} — back to top`}>
+      <span class="grid size-9 place-items-center rounded-xl bg-ink font-display text-sm font-bold text-base transition-transform duration-500 ease-(--ease-spring) group-hover:-rotate-6 group-active:scale-95">{profile.initials}</span>
+      <span class="font-display text-[1.05rem] font-semibold tracking-tight whitespace-nowrap">{profile.name}</span>
+    </a>
+
+    <nav aria-label="Primary" class="hidden lg:block">
+      <ul class="flex items-center gap-1">
+        {nav.map((l) => (
+          <li>
+            <a href={l.href} class="relative rounded-full px-4 py-2 text-[0.9375rem] text-ink/75 transition-colors duration-200 hover:bg-ink/5 hover:text-ink active:bg-ink/10">{l.label}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="flex items-center gap-2">
+      <div class="nav-cta hidden sm:block"><Button href={profile.booking} external variant="dark">Book a call</Button></div>
+      <button
+        id="menu-btn"
+        type="button"
+        class="relative z-[70] grid size-12 place-items-center rounded-full bg-ink text-base transition-transform duration-300 ease-(--ease-spring) hover:scale-105 active:scale-95 lg:hidden"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+        aria-label="Open menu"
+      >
+        <span class="relative block h-3 w-5" aria-hidden="true">
+          <span class="bar-a absolute inset-x-0 top-0 h-0.5 rounded bg-current transition-transform duration-500 ease-(--ease-spring)"></span>
+          <span class="bar-b absolute inset-x-0 bottom-0 h-0.5 rounded bg-current transition-transform duration-500 ease-(--ease-spring)"></span>
+        </span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile overlay -->
+  <div id="mobile-menu" class="on-dark invisible fixed inset-0 z-[65] flex flex-col bg-ink px-6 pt-28 pb-10 text-base opacity-0 [clip-path:circle(0%_at_calc(100%-2.75rem)_2.75rem)] transition-[clip-path,opacity,visibility] duration-700 ease-(--ease-out-expo) data-[open]:visible data-[open]:opacity-100 data-[open]:[clip-path:circle(150%_at_calc(100%-2.75rem)_2.75rem)] lg:hidden" aria-label="Menu">
+    <nav aria-label="Mobile">
+      <ul class="space-y-1">
+        {nav.map((l, i) => (
+          <li class="overflow-hidden">
+            <a href={l.href} style={`--i:${i}`} class="menu-link flex items-baseline gap-4 rounded-lg py-2 font-display text-[clamp(2.25rem,9vw,3.5rem)] leading-none font-semibold tracking-tight transition-colors hover:text-lime active:text-lime-2">
+              <span class="font-sans text-sm font-normal text-base/50 tabular-nums">0{i + 1}</span>{l.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+    <div class="mt-auto space-y-4">
+      <Button href={profile.booking} external>Book a call</Button>
+      <p class="text-sm text-base/60">{profile.email}</p>
+    </div>
+  </div>
+</header>
+
+<style>
+  [data-scrolled] .nav-shell {
+    background: rgb(247 246 242 / 0.86);
+    border-color: rgb(13 13 12 / 0.08);
+    box-shadow: 0 8px 32px -16px rgb(30 30 20 / 0.18);
+    backdrop-filter: blur(16px) saturate(1.4);
+    -webkit-backdrop-filter: blur(16px) saturate(1.4);
+    padding-block: 0.5rem;
+  }
+  [data-scrolled][data-dark] .nav-shell { background: rgb(26 26 24 / 0.82); border-color: rgb(255 255 255 / 0.1); }
+  [data-dark] .nav-shell > a, [data-dark] nav a { color: var(--color-base); }
+  /* :global — the <a> is rendered by the Button component, outside this component's style scope */
+  [data-dark] .nav-cta :global(a) { background: var(--color-lime); color: var(--color-ink); }
+  [data-dark] .nav-cta :global(a > span > span:last-child) { background: var(--color-ink); color: var(--color-lime); }
+  [data-dark] nav a:hover { background: rgb(255 255 255 / 0.08); }
+  [data-dark] .nav-shell > a > span:first-child { background: var(--color-lime); color: var(--color-ink); }
+  .menu-link { transform: translateY(110%); transition: transform 0.7s var(--ease-out-expo), color 0.2s; }
+  [data-open] .menu-link { transform: none; transition-delay: calc(0.15s + var(--i) * 0.05s), 0s; }
+  [aria-expanded="true"] .bar-a { transform: translateY(5px) rotate(45deg); }
+  [aria-expanded="true"] .bar-b { transform: translateY(-5px) rotate(-45deg); }
+  #menu-btn[aria-expanded="true"] { background: var(--color-lime); color: var(--color-ink); }
+</style>
+
+<script>
+  import { lenis } from "../scripts/motion";
+  const header = document.getElementById("site-nav")!;
+  const btn = document.getElementById("menu-btn") as HTMLButtonElement;
+  const menu = document.getElementById("mobile-menu")!;
+
+  const darkSections = [...document.querySelectorAll<HTMLElement>("main .on-dark, main section:has(> div > .on-dark)")];
+  const onScroll = () => {
+    header.toggleAttribute("data-scrolled", scrollY > 24);
+    const probe = 44; // vertical centre of the nav bar
+    header.toggleAttribute("data-dark", darkSections.some((s) => { const r = s.getBoundingClientRect(); return r.top <= probe && r.bottom >= probe; }));
+  };
+  addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+
+  const focusables = () => [btn, ...menu.querySelectorAll<HTMLElement>("a")];
+  const setOpen = (open: boolean) => {
+    menu.toggleAttribute("data-open", open);
+    btn.setAttribute("aria-expanded", String(open));
+    btn.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    document.documentElement.style.overflow = open ? "hidden" : "";
+    open ? lenis?.stop() : lenis?.start();
+    if (open) setTimeout(() => menu.querySelector<HTMLElement>("a")?.focus(), 150);
+  };
+  btn.addEventListener("click", () => setOpen(btn.getAttribute("aria-expanded") !== "true"));
+  document.addEventListener("nav:navigate", () => btn.getAttribute("aria-expanded") === "true" && setOpen(false));
+  document.addEventListener("keydown", (e) => {
+    if (btn.getAttribute("aria-expanded") !== "true") return;
+    if (e.key === "Escape") { setOpen(false); btn.focus(); }
+    if (e.key === "Tab") {
+      const f = focusables(); const first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  });
+  matchMedia("(min-width: 1024px)").addEventListener("change", (e) => e.matches && setOpen(false));
+</script>

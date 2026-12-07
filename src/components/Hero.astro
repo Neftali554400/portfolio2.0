@@ -1,0 +1,62 @@
+---
+import Button from "./ui/Button.astro";
+import { hero, stats, profile } from "../data/profile";
+---
+<section id="top" class="relative isolate overflow-hidden pt-32 pb-12 md:pt-40 lg:pb-16">
+  <!-- Animated gradient mesh: three drifting blurred blobs (CSS only), parallaxed by GSAP -->
+  <div class="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
+    <div data-parallax="12" class="absolute inset-0">
+      <div class="animate-blob-a absolute -top-[10%] right-[-10%] size-[min(70vw,760px)] rounded-full bg-lime/55 blur-[90px] [animation:drift-a_18s_ease-in-out_infinite]"></div>
+      <div class="animate-blob-b absolute top-[30%] -left-[15%] size-[min(60vw,620px)] rounded-full bg-[#e9e3cf] blur-[90px] [animation:drift-b_22s_ease-in-out_infinite]"></div>
+      <div class="animate-blob-c absolute top-[45%] right-[20%] size-[min(40vw,420px)] rounded-[40%] bg-[#d8f5a0]/70 blur-[70px] [animation:drift-c_26s_ease-in-out_infinite]"></div>
+    </div>
+    <div class="absolute inset-0 bg-[linear-gradient(to_right,rgb(13_13_12/0.05)_1px,transparent_1px),linear-gradient(to_bottom,rgb(13_13_12/0.05)_1px,transparent_1px)] bg-[size:64px_64px] [mask-image:radial-gradient(ellipse_70%_60%_at_50%_30%,#000,transparent)]"></div>
+  </div>
+
+  <div class="wrap">
+    <p class="hero-fade inline-flex items-center gap-2 rounded-full border border-ink/10 bg-white/60 py-1.5 pr-4 pl-1.5 text-sm font-medium backdrop-blur" style="--i:-3">
+      <span class="relative grid size-6 place-items-center rounded-full bg-ink">
+        <span class="size-2 rounded-full bg-lime"></span>
+        <span class="absolute inset-0 animate-ping rounded-full bg-lime/40 motion-reduce:animate-none"></span>
+      </span>
+      {hero.badge}
+    </p>
+
+    <h1 class="display mt-6 max-w-[20ch] text-(length:--text-hero)">
+      {hero.lines.map((line, i) => (
+        <span class="hero-line block overflow-hidden pb-[0.08em]" style={`--i:${i}`}>
+          <span class:list={[i === 0 && "text-lime-ink"]}>{line}</span>
+        </span>
+      ))}
+    </h1>
+
+    <div class="mt-8 grid gap-8 lg:mt-10 lg:grid-cols-12 lg:items-end">
+      <div class="lg:col-span-6">
+        <p class="hero-fade max-w-xl text-lg text-muted md:text-xl" style="--i:0">{hero.sub}</p>
+        <div class="hero-fade mt-8 flex flex-wrap gap-3" style="--i:1">
+          <Button href={profile.booking} external magnetic>Book a call</Button>
+          <Button href="#work" variant="ghost">See my work</Button>
+        </div>
+      </div>
+      <ul class="hero-fade flex flex-wrap gap-2 lg:col-span-6 lg:justify-end" style="--i:2" aria-label="What I bring">
+        {hero.trust.map((t) => (
+          <li class="inline-flex items-center gap-2 rounded-full border border-ink/10 bg-white/50 px-4 py-2 text-sm font-medium backdrop-blur">
+            <svg class="size-4 text-lime-ink" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            {t}
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <dl class="mt-16 grid grid-cols-2 gap-px overflow-hidden rounded-[var(--radius-card)] border border-line bg-line md:grid-cols-4 lg:mt-24" data-reveal-group>
+      {stats.map((s) => (
+        <div class="flex flex-col-reverse gap-2 bg-base/80 p-6 backdrop-blur md:p-8" data-reveal>
+          <dt class="text-sm text-muted">{s.label}</dt>
+          <dd class="display text-[clamp(2.25rem,1.6rem+2.4vw,3.75rem)]">
+            {s.prefix}<span data-count={s.value}>{s.value}</span>{s.suffix && <span class="text-lime-ink">{s.suffix}</span>}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  </div>
+</section>
