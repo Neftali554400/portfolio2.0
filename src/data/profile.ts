@@ -17,9 +17,9 @@ export const profile = {
   timezoneLabel: "WAT (UTC+1)",
   /** Short role line shown on the portrait card in About. */
   tagline: "Customer Success · AI Builder · QA Engineer",
-  email: "hello@your-domain.com", // TODO
+  email: "michael.neftali@gmail.com",
   linkedin: "https://www.linkedin.com/in/your-handle", // TODO
-  github: "https://github.com/your-handle", // TODO
+  github: "https://github.com/Neftali554400",
   booking: "https://cal.com/your-handle", // TODO — Calendly / Cal.com link
   /** Formspree endpoint, e.g. https://formspree.io/f/abcdwxyz (create a free form at formspree.io). */
   formEndpoint: "https://formspree.io/f/YOUR_FORM_ID", // TODO
