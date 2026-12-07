@@ -20,7 +20,7 @@ export const profile = {
   email: "michael.neftali@gmail.com",
   linkedin: "https://www.linkedin.com/in/your-handle", // TODO
   github: "https://github.com/Neftali554400",
-  booking: "https://cal.com/your-handle", // TODO — Calendly / Cal.com link
+  booking: "https://calendly.com/michael-neftali/30min",
   /** Formspree endpoint, e.g. https://formspree.io/f/abcdwxyz (create a free form at formspree.io). */
   formEndpoint: "https://formspree.io/f/YOUR_FORM_ID", // TODO
 };
