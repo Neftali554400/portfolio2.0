@@ -1,6 +1,6 @@
 ---
 import SectionLabel from "./ui/SectionLabel.astro";
-import { maintenanceRun, chat, backlog } from "../data/content";
+import { maintenanceRun, chatScenarios, backlog } from "../data/content";
 import { profile } from "../data/profile";
 const health = 92; // TODO: illustrative client-health score
 const R = 70, C = Math.PI * R; // half-circle gauge
@@ -51,22 +51,42 @@ const R = 70, C = Math.PI * R; // half-circle gauge
         <p class="mt-2 flex items-center gap-2 text-sm text-muted"><span class="relative flex size-2"><span class="absolute inset-0 animate-ping rounded-full bg-[#2f9e44]/60 motion-reduce:animate-none"></span><span class="relative size-2 rounded-full bg-[#2f9e44]"></span></span>Local time · <span id="clock-tz">{profile.timezoneLabel}</span></p>
       </article>
 
-      <!-- AI chat -->
-      <article class="card relative overflow-hidden p-6 md:col-span-3 md:p-8" data-reveal aria-labelledby="ai-title">
+      <!-- AI chat: several support conversations rotate -->
+      <article class="chat-tile card relative overflow-hidden p-6 md:col-span-3 md:p-8" data-reveal aria-labelledby="ai-title">
         <h3 id="ai-title" class="font-display text-xl font-semibold">AI-assisted support</h3>
         <p class="mt-1 text-sm text-muted">Faster diagnosis and drafts — I verify and fix.</p>
-        <ol id="chat" class="mt-6 flex min-h-[15rem] flex-col gap-3" aria-label="Example conversation">
-          {chat.map((m) => (
-            <li class:list={["chat-msg max-w-[85%] rounded-2xl px-4 py-2.5 text-[0.9375rem] leading-snug", m.from === "user" ? "self-end rounded-br-md bg-ink text-base" : "self-start rounded-bl-md bg-base-2"]}>
-              <span class="sr-only">{m.from === "user" ? "Team member:" : "Assistant:"}</span>
-              {m.from === "ai" && <span class="mb-1 flex items-center gap-1.5 text-xs font-semibold text-accent-ink" aria-hidden="true"><span class="size-1.5 rounded-full bg-accent-ink"></span>Assistant</span>}
-              {m.text}
-            </li>
+
+        <div class="mt-4 flex items-center justify-between gap-3">
+          <p class="inline-flex items-center gap-2 rounded-full bg-base-2 px-3 py-1 text-xs font-semibold">
+            <span class="size-1.5 rounded-full bg-accent" aria-hidden="true"></span>
+            <span class="chat-topic">Case 1/{chatScenarios.length} · {chatScenarios[0].topic}</span>
+          </p>
+          <div class="flex items-center" role="group" aria-label="Choose an example support case">
+            {chatScenarios.map((sc, i) => (
+              <button type="button" class="chat-dot group/dot grid size-7 place-items-center rounded-full" data-i={i} aria-pressed={i === 0 ? "true" : "false"} aria-label={`Show example ${i + 1}: ${sc.topic}`}>
+                <span class="block size-2 rounded-full bg-ink/20 transition-[background-color,transform] duration-300 ease-(--ease-spring) group-hover/dot:scale-125 group-hover/dot:bg-ink/50 group-active/dot:scale-90 group-aria-pressed/dot:w-5 group-aria-pressed/dot:bg-accent"></span>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <!-- All conversations share one grid cell, so the tile is always as tall as the longest one (no layout shift) -->
+        <div id="chat" class="mt-5 grid">
+          {chatScenarios.map((sc, si) => (
+            <ol class="chat-scene col-start-1 row-start-1 flex flex-col gap-3" data-scene={si} aria-label={`Example conversation: ${sc.topic}`} aria-hidden={si === 0 ? undefined : "true"} style={si === 0 ? undefined : "visibility:hidden;opacity:0"}>
+              {sc.messages.map((m) => (
+                <li class:list={["chat-msg max-w-[88%] rounded-2xl px-4 py-2.5 text-[0.9375rem] leading-snug", m.from === "me" ? "self-end rounded-br-md bg-ink text-base" : "chat-ai self-start rounded-bl-md bg-base-2"]}>
+                  <span class="sr-only">{m.from === "me" ? "Michael:" : "Assistant:"}</span>
+                  {m.from === "ai" && <span class="mb-1 flex items-center gap-1.5 text-xs font-semibold text-accent-ink" aria-hidden="true"><span class="size-1.5 rounded-full bg-accent-ink"></span>Assistant</span>}
+                  {m.text}
+                </li>
+              ))}
+              <li class="chat-typing hidden self-start rounded-2xl rounded-bl-md bg-base-2 px-4 py-3" aria-hidden="true">
+                <span class="flex gap-1"><span class="typing-dot"></span><span class="typing-dot [animation-delay:0.15s]"></span><span class="typing-dot [animation-delay:0.3s]"></span></span>
+              </li>
+            </ol>
           ))}
-          <li id="chat-typing" class="hidden self-start rounded-2xl rounded-bl-md bg-base-2 px-4 py-3" aria-hidden="true">
-            <span class="flex gap-1"><span class="typing-dot"></span><span class="typing-dot [animation-delay:0.15s]"></span><span class="typing-dot [animation-delay:0.3s]"></span></span>
-          </li>
-        </ol>
+        </div>
       </article>
 
       <!-- Backlog: animated bar chart -->
@@ -121,6 +141,58 @@ const R = 70, C = Math.PI * R; // half-circle gauge
   const tick = () => { const d = new Date(); clock.textContent = fmt.format(d); clock.dateTime = d.toISOString(); };
   tick(); setInterval(tick, 15_000);
 
+  /* ── AI chat: rotate through several support conversations ── */
+  {
+    const tile = document.querySelector<HTMLElement>(".chat-tile")!;
+    const scenes = [...tile.querySelectorAll<HTMLElement>(".chat-scene")];
+    const dots = [...tile.querySelectorAll<HTMLButtonElement>(".chat-dot")];
+    const topic = tile.querySelector(".chat-topic")!;
+    const topics = dots.map((d) => d.getAttribute("aria-label")!.replace(/^Show example \d+: /, ""));
+    let current = 0, inView = false, hovered = false;
+    let tl: gsap.core.Timeline | null = null;
+
+    const sync = () => (tl && (inView && !hovered ? tl.play() : tl.pause()));
+
+    const show = (i: number) => {
+      tl?.kill();
+      current = i;
+      scenes.forEach((s, si) => {
+        const on = si === i;
+        gsap.set(s, { autoAlpha: on ? 1 : 0 });
+        on ? s.removeAttribute("aria-hidden") : s.setAttribute("aria-hidden", "true");
+      });
+      dots.forEach((d, di) => d.setAttribute("aria-pressed", String(di === i)));
+      topic.textContent = `Case ${i + 1}/${scenes.length} · ${topics[i]}`;
+
+      const msgs = [...scenes[i].querySelectorAll<HTMLElement>(".chat-msg")];
+      const typing = scenes[i].querySelector<HTMLElement>(".chat-typing")!;
+      if (reduced) { gsap.set(msgs, { autoAlpha: 1, y: 0 }); tl = null; return; }
+
+      gsap.set(msgs, { autoAlpha: 0, y: 10 });
+      typing.classList.add("hidden");
+      tl = gsap.timeline({ paused: true });
+      msgs.forEach((m, mi) => {
+        if (m.classList.contains("chat-ai")) {
+          tl!.call(() => { m.before(typing); typing.classList.remove("hidden"); }, [], "+=0.35")
+            .to({}, { duration: 1 })
+            .call(() => typing.classList.add("hidden"));
+        }
+        tl!.to(m, { autoAlpha: 1, y: 0, duration: 0.45, ease: "back.out(2)" }, mi === 0 ? "+=0.3" : "+=0.35");
+      });
+      tl.to({}, { duration: 3.2 })                                    // hold the finished conversation
+        .to(scenes[i], { autoAlpha: 0, y: -8, duration: 0.4, ease: "power2.in" })
+        .set(scenes[i], { y: 0 })
+        .call(() => show((i + 1) % scenes.length));
+      sync();
+    };
+
+    dots.forEach((d, di) => d.addEventListener("click", () => show(di)));
+    tile.addEventListener("pointerenter", () => { hovered = true; sync(); });
+    tile.addEventListener("pointerleave", () => { hovered = false; sync(); });
+    ScrollTrigger.create({ trigger: tile, start: "top 85%", end: "bottom top", onToggle: (st) => { inView = st.isActive; sync(); } });
+    show(0);
+  }
+
   if (!reduced) {
     // Terminal: type tests out one by one, looping while visible
     const lines = [...document.querySelectorAll<HTMLElement>(".term-line")];
@@ -131,17 +203,6 @@ const R = 70, C = Math.PI * R; // half-circle gauge
       .from(lines, { x: -8, duration: 0.3, stagger: 0.45 }, "<")
       .to(sum, { autoAlpha: 1, duration: 0.3 }, "+=0.3");
     ScrollTrigger.create({ trigger: "#term-lines", start: "top 85%", end: "bottom top", onToggle: (s) => (s.isActive ? run.play() : run.pause()) });
-
-    // Chat: messages appear with a typing indicator before each AI reply
-    const msgs = [...document.querySelectorAll<HTMLElement>(".chat-msg")];
-    const typing = document.getElementById("chat-typing")!;
-    const chatTl = gsap.timeline({ paused: true, repeat: -1, repeatDelay: 3 }).set(msgs, { autoAlpha: 0, y: 10 });
-    msgs.forEach((m, i) => {
-      const isAi = !m.classList.contains("self-end");
-      if (isAi) chatTl.call(() => { typing.classList.remove("hidden"); m.before(typing); }).to({}, { duration: 0.9 }).call(() => typing.classList.add("hidden"));
-      chatTl.to(m, { autoAlpha: 1, y: 0, duration: 0.45, ease: "back.out(2)" }, i === 0 ? "+=0.2" : "+=0.5");
-    });
-    ScrollTrigger.create({ trigger: "#chat", start: "top 85%", end: "bottom top", onToggle: (s) => (s.isActive ? chatTl.play() : chatTl.pause()) });
 
     // Backlog: bars grow in one by one, then the "Care plan live" marker draws and its chip pops
     const bk = document.querySelector<HTMLElement>(".backlog")!;

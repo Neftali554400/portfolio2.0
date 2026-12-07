@@ -135,3 +135,16 @@ test("meta description leads with the tagline", async ({ page }) => {
   expect(desc).toMatch(/^I keep WordPress sites fast, secure and fixed/);
   expect(desc!.length).toBeLessThanOrEqual(160);
 });
+
+test("AI support tile switches between example conversations", async ({ page }) => {
+  await page.goto("/#value");
+  const tile = page.locator(".chat-tile");
+  await tile.scrollIntoViewIfNeeded();
+  const dots = tile.locator(".chat-dot");
+  await expect(dots).toHaveCount(4);
+  await dots.nth(2).click();
+  await expect(tile.locator(".chat-topic")).toHaveText(/Case 3\/4 · Slow site/);
+  await expect(dots.nth(2)).toHaveAttribute("aria-pressed", "true");
+  // only the active conversation is exposed to assistive tech
+  await expect(tile.locator('.chat-scene:not([aria-hidden="true"])')).toHaveCount(1);
+});

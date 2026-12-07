@@ -52,11 +52,44 @@ export const backlog = {
   drop: 64, // % reduction shown on the tile
 };
 
-export const chat = [
-  { from: "user", text: "Client says their contact form stopped sending emails 😩" },
-  { from: "ai", text: "Likely the SMTP plugin's auth expired after last night's update. Here are the fix steps + a draft reply to the client." },
-  { from: "user", text: "Confirmed — fixing now. Send the update?" },
-  { from: "ai", text: "Sent ✓ Test email delivered, ticket closed." },
+/** Bento "AI-assisted support" tile: conversations rotate automatically ("me" = Michael, "ai" = assistant). */
+export const chatScenarios: { topic: string; messages: { from: "me" | "ai"; text: string }[] }[] = [
+  {
+    topic: "Contact form",
+    messages: [
+      { from: "me", text: "Client says their contact form stopped sending emails 😩" },
+      { from: "ai", text: "Likely the SMTP plugin's auth expired after last night's update. Here are the fix steps + a draft reply to the client." },
+      { from: "me", text: "Confirmed — fixing now. Send the update?" },
+      { from: "ai", text: "Sent ✓ Test email delivered, ticket closed." },
+    ],
+  },
+  {
+    topic: "White screen",
+    messages: [
+      { from: "me", text: "Site shows a white screen after this morning's plugin updates 😬" },
+      { from: "ai", text: "Debug log shows a fatal error in a slider plugin on PHP 8.2. Safest fix: roll it back with WP-CLI, then report it to the vendor." },
+      { from: "me", text: "Rolled back — site's up. Draft the client update?" },
+      { from: "ai", text: "Done ✓ Plugin added to the hold list for future updates." },
+    ],
+  },
+  {
+    topic: "Slow site",
+    messages: [
+      { from: "me", text: "Agency partner says their client's homepage takes 7s on mobile 🐢" },
+      { from: "ai", text: "Biggest wins: a 3.4 MB hero image, two render-blocking scripts and no page cache. Prioritised fix list ready." },
+      { from: "me", text: "Image + caching fixes applied. New score?" },
+      { from: "ai", text: "Mobile PageSpeed 41 → 88 ✓ Summary ready for the agency's report." },
+    ],
+  },
+  {
+    topic: "Malware alert",
+    messages: [
+      { from: "me", text: "Wordfence flagged suspicious files on a WooCommerce store 🚨" },
+      { from: "ai", text: "3 injected PHP files in /uploads and an unknown admin user. Steps: maintenance mode, remove, reset keys & passwords." },
+      { from: "me", text: "Cleaned and hardened. Anything else?" },
+      { from: "ai", text: "Scan clean ✓ Firewall rule + daily scans on. Client notice drafted." },
+    ],
+  },
 ];
 
 // TODO: replace with your real case studies (keep each to problem → action → one result metric).
