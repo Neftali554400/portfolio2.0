@@ -87,10 +87,11 @@ export const process: Step[] = [
 
 // TODO: replace with a real testimonial (and ask permission to use their name/photo).
 export const testimonial: Testimonial = {
-  quote: "They didn't just manage our account — they found the bugs our customers were hitting, automated the fixes we kept repeating, and our renewals went up because of it.",
-  name: "[Client Name]",
-  role: "[Head of Customer Experience, Company]",
-  initials: "CN",
+  // Fictional sample client (Northwind Traders is a well-known made-up demo company) — swap for a real testimonial before launch.
+  quote: "Michael didn't just manage our account — he found the bugs our customers were hitting, automated the fixes we kept repeating, and our renewals went up because of it.",
+  name: "Sarah Whitfield",
+  role: "Head of Customer Experience, Northwind Traders",
+  initials: "SW",
 };
 
 export const faqs: Faq[] = [
