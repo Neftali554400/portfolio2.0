@@ -1,12 +1,12 @@
 ---
 /**
- * Testimonial presented as a resolved support ticket with a CSAT reply.
- * Server-rendered in its final (resolved) state; with JS + motion it replays the story on scroll.
- * The card sits far below the fold, so the JS start state is applied before it's ever seen.
+ * Testimonials as a rotating deck of resolved support tickets with CSAT replies.
+ * All tickets share one grid cell, so the deck is always as tall as the longest story (no layout shift).
+ * Server-rendered with the first ticket in its final (resolved) state; with JS + motion each story replays,
+ * holds, then hands over to the next. Dots let visitors jump between stories.
  */
 import SectionLabel from "./ui/SectionLabel.astro";
-import { testimonial as t } from "../data/content";
-const words = t.quote.split(" ");
+import { testimonials } from "../data/content";
 const star = "M12 2.8l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 16.8l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z";
 ---
 <section id="testimonial" class="section relative overflow-hidden">
@@ -16,92 +16,118 @@ const star = "M12 2.8l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 16.8l-5.4 2.9 1-6.1-4.4-4.3
     <div class="lg:col-span-5">
       <SectionLabel n="07" label="Kind words" />
       <h2 class="display mt-6 text-(length:--text-h2)" data-reveal>Sites fixed.<br /><span class="text-accent-ink">Clients kept.</span></h2>
-      <p class="mt-6 max-w-md text-lg text-muted" data-reveal>Every broken site is a chance to keep — or lose — a client. Here's what a fast, well-communicated fix looks like.</p>
+      <p class="mt-6 max-w-md text-lg text-muted" data-reveal>Every broken site is a chance to keep — or lose — a client. Here's what fast, well-communicated fixes look like.</p>
     </div>
 
-    <figure class="lg:col-span-7">
-      <!-- Ticket card (floating surface) -->
-      <article id="ticket" class="relative rounded-[28px] border border-line bg-white shadow-(--shadow-float) lg:rotate-[0.6deg]" aria-label={`Resolved support ticket ${t.ticket.id} from ${t.company}, rated ${t.ticket.csat} out of 5`}>
-        <!-- header -->
-        <header class="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-4 md:px-7">
-          <div class="flex min-w-0 items-center gap-3 text-sm">
-            <span class="rounded-md bg-ink px-2 py-0.5 font-mono text-xs font-semibold text-base">{t.ticket.id}</span>
-            <span class="font-medium">{t.company}</span>
-            <span class="hidden truncate text-muted sm:inline">· {t.ticket.subject}</span>
-          </div>
-          <span class="hidden text-xs font-semibold md:inline-grid" aria-hidden="true">
-            <span class="tk-open col-start-1 row-start-1 inline-flex items-center gap-1.5 rounded-full bg-[#fff1e8] px-3 py-1 text-accent-ink opacity-0">
-              <span class="size-1.5 animate-pulse rounded-full bg-accent"></span>Open
-            </span>
-            <span class="tk-resolved col-start-1 row-start-1 inline-flex items-center gap-1.5 rounded-full bg-[#e7f6ea] px-3 py-1 text-[#1e6b2f]">
-              <svg viewBox="0 0 16 16" class="size-3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m3.5 8.5 3 3 6-7" /></svg>Resolved
-            </span>
-          </span>
-          <span class="sr-only">Status: resolved. Subject: {t.ticket.subject}.</span>
-        </header>
-
-        <div class="grid gap-6 px-5 py-6 md:grid-cols-[minmax(0,13rem)_1fr] md:gap-8 md:px-7 md:py-8">
-          <!-- timeline -->
-          <ol class="relative space-y-4 border-l border-dashed border-line pl-5 text-sm" aria-label="Ticket timeline">
-            {t.ticket.timeline.map((e) => (
-              <li class="tk-event relative">
-                <span class="absolute top-1.5 -left-[25px] size-2.5 rounded-full bg-accent ring-4 ring-white" aria-hidden="true"></span>
-                <span class="block text-xs text-muted tabular-nums">{e.time}</span>
-                <span class="block leading-snug">{e.text}</span>
-              </li>
-            ))}
-          </ol>
-
-          <!-- CSAT reply -->
-          <div>
-            <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
-              <span class="text-sm text-muted">How did we do?</span>
-              <span class="flex gap-1" role="img" aria-label={`${t.ticket.csat} out of 5 stars`}>
-                {Array.from({ length: 5 }, (_, i) => (
-                  <svg viewBox="0 0 24 24" class="size-6" aria-hidden="true">
-                    <path d={star} fill="#E4DFD5" />
-                    {i < t.ticket.csat && <path d={star} class="tk-star-fill" fill="#FA6C41" />}
-                  </svg>
-                ))}
+    <figure class="tk-deck-wrap lg:col-span-7">
+      <div class="tk-deck grid">
+        {testimonials.map((t, ti) => (
+          <article
+            class="ticket relative col-start-1 row-start-1 flex flex-col rounded-[28px] border border-line bg-white shadow-(--shadow-float) lg:rotate-[0.6deg]"
+            data-i={ti}
+            aria-label={`Resolved support ticket ${t.ticket.id} from ${t.company}, rated ${t.ticket.csat} out of 5`}
+            aria-hidden={ti === 0 ? undefined : "true"}
+            style={ti === 0 ? undefined : "visibility:hidden;opacity:0"}
+          >
+            <!-- header -->
+            <header class="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-4 md:px-7">
+              <div class="flex min-w-0 items-center gap-3 text-sm">
+                <span class="rounded-md bg-ink px-2 py-0.5 font-mono text-xs font-semibold text-base">{t.ticket.id}</span>
+                <span class="font-medium">{t.company}</span>
+                <span class="hidden truncate text-muted sm:inline">· {t.ticket.subject}</span>
+              </div>
+              <span class="hidden text-xs font-semibold md:inline-grid" aria-hidden="true">
+                <span class="tk-open col-start-1 row-start-1 inline-flex items-center gap-1.5 rounded-full bg-[#fff1e8] px-3 py-1 text-accent-ink opacity-0">
+                  <span class="size-1.5 animate-pulse rounded-full bg-accent"></span>Open
+                </span>
+                <span class="tk-resolved col-start-1 row-start-1 inline-flex items-center gap-1.5 rounded-full bg-[#e7f6ea] px-3 py-1 text-[#1e6b2f]">
+                  <svg viewBox="0 0 16 16" class="size-3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m3.5 8.5 3 3 6-7" /></svg>Resolved
+                </span>
               </span>
-              <span class="tk-score text-sm font-semibold">{t.ticket.csat}/5 · Excellent</span>
+              <span class="sr-only">Status: resolved. Subject: {t.ticket.subject}.</span>
+            </header>
+
+            <div class="grid flex-1 gap-6 px-5 py-6 md:grid-cols-[minmax(0,13rem)_1fr] md:gap-8 md:px-7 md:py-8">
+              <!-- timeline -->
+              <ol class="relative space-y-4 border-l border-dashed border-line pl-5 text-sm" aria-label="Ticket timeline">
+                {t.ticket.timeline.map((e) => (
+                  <li class="tk-event relative">
+                    <span class="absolute top-1.5 -left-[25px] size-2.5 rounded-full bg-accent ring-4 ring-white" aria-hidden="true"></span>
+                    <span class="block text-xs text-muted tabular-nums">{e.time}</span>
+                    <span class="block leading-snug">{e.text}</span>
+                  </li>
+                ))}
+              </ol>
+
+              <!-- CSAT reply -->
+              <div>
+                <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+                  <span class="text-sm text-muted">How did we do?</span>
+                  <span class="flex gap-1" role="img" aria-label={`${t.ticket.csat} out of 5 stars`}>
+                    {Array.from({ length: 5 }, (_, i) => (
+                      <svg viewBox="0 0 24 24" class="size-6" aria-hidden="true">
+                        <path d={star} fill="#E4DFD5" />
+                        {i < t.ticket.csat && <path d={star} class="tk-star-fill" fill="#FA6C41" />}
+                      </svg>
+                    ))}
+                  </span>
+                  <span class="tk-score text-sm font-semibold">{t.ticket.csat}/5 · Excellent</span>
+                </div>
+
+                <blockquote class="mt-5 font-display text-[clamp(1.3rem,1rem+1.2vw,1.875rem)] leading-[1.25] font-medium tracking-tight">
+                  <p>
+                    <span class="sr-only">“{t.quote}”</span>
+                    <span aria-hidden="true"><span class="text-accent-ink">“</span>{t.quote.split(" ").map((w) => <span class="tk-word">{w} </span>)}<span class="text-accent-ink">”</span><span class="tk-caret ml-0.5 inline-block h-[1em] w-[3px] translate-y-[0.15em] bg-accent opacity-0"></span></span>
+                  </p>
+                </blockquote>
+              </div>
             </div>
 
-            <blockquote class="mt-5 font-display text-[clamp(1.3rem,1rem+1.2vw,1.875rem)] leading-[1.25] font-medium tracking-tight">
-              <p>
-                <span class="sr-only">“{t.quote}”</span>
-                <span aria-hidden="true"><span class="text-accent-ink">“</span>{words.map((w) => <span class="tk-word">{w} </span>)}<span class="text-accent-ink">”</span><span class="tk-caret ml-0.5 inline-block h-[1em] w-[3px] translate-y-[0.15em] bg-accent opacity-0"></span></span>
-              </p>
-            </blockquote>
-          </div>
-        </div>
-
-        <!-- footer -->
-        <footer class="flex flex-wrap items-center justify-between gap-4 rounded-b-[28px] border-t border-line bg-base-2/60 px-5 py-4 md:px-7">
-          <div class="flex items-center gap-3">
-            <!-- TODO: swap initials for the client's photo (with permission) -->
-            <span class="grid size-11 place-items-center rounded-full bg-ink font-display text-sm font-semibold text-accent" aria-hidden="true">{t.initials}</span>
-            <span class="leading-tight">
-              <strong class="block font-display font-semibold">{t.name}</strong>
-              <span class="text-sm text-muted">{t.role}, {t.company}</span>
-            </span>
-          </div>
-          <dl class="flex gap-2 text-xs">
-            {t.ticket.meta.map((m) => (
-              <div class="tk-meta flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-1.5">
-                <dt class="text-muted">{m.k}:</dt>
-                <dd class="font-semibold">{m.v}</dd>
+            <!-- footer -->
+            <footer class="flex flex-wrap items-center justify-between gap-4 rounded-b-[28px] border-t border-line bg-base-2/60 px-5 py-4 md:px-7">
+              <div class="flex items-center gap-3">
+                <!-- TODO: swap initials for the client's photo (with permission) -->
+                <span class="grid size-11 place-items-center rounded-full bg-ink font-display text-sm font-semibold text-accent" aria-hidden="true">{t.initials}</span>
+                <span class="leading-tight">
+                  <strong class="block font-display font-semibold">{t.name}</strong>
+                  <span class="text-sm text-muted">{t.role}, {t.company}</span>
+                </span>
               </div>
-            ))}
-          </dl>
-        </footer>
+              <dl class="flex gap-2 text-xs">
+                {t.ticket.meta.map((m) => (
+                  <div class="tk-meta flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-1.5">
+                    <dt class="text-muted">{m.k}:</dt>
+                    <dd class="font-semibold">{m.v}</dd>
+                  </div>
+                ))}
+              </dl>
+            </footer>
 
-        <!-- rubber stamp -->
-        <div class="tk-stamp pointer-events-none absolute -top-7 -right-1 rotate-[-12deg] rounded-xl border-[3px] border-[#1e6b2f]/80 bg-white/85 px-3 py-1 font-display text-lg font-bold tracking-[0.18em] text-[#1e6b2f] uppercase md:top-auto md:right-auto md:bottom-[6.5rem] md:left-8 md:bg-white/60 md:text-2xl" aria-hidden="true">
-          Resolved
+            <!-- rubber stamp -->
+            <div class="tk-stamp pointer-events-none absolute -top-7 -right-1 rotate-[-12deg] rounded-xl border-[3px] border-[#1e6b2f]/80 bg-white/85 px-3 py-1 font-display text-lg font-bold tracking-[0.18em] text-[#1e6b2f] uppercase md:top-auto md:right-auto md:bottom-[6.5rem] md:left-8 md:bg-white/60 md:text-2xl" aria-hidden="true">
+              Resolved
+            </div>
+          </article>
+        ))}
+      </div>
+
+      <!-- story switcher -->
+      <div class="mt-5 flex flex-wrap items-center justify-between gap-3">
+        <figcaption class="text-xs text-muted">Sample client stories — names and details are illustrative.</figcaption>
+        <div class="flex items-center gap-2">
+          <p class="inline-flex items-center gap-2 rounded-full bg-base-2 px-3 py-1 text-xs font-semibold">
+            <span class="size-1.5 rounded-full bg-accent" aria-hidden="true"></span>
+            <span class="tk-topic">Story 1/{testimonials.length} · {testimonials[0].company}</span>
+          </p>
+          <div class="flex items-center" role="group" aria-label="Choose a client story">
+            {testimonials.map((t, i) => (
+              <button type="button" class="tk-dot group/dot grid size-7 place-items-center rounded-full" data-i={i} data-company={t.company} aria-pressed={i === 0 ? "true" : "false"} aria-label={`Show story ${i + 1}: ${t.company}`}>
+                <span class="block size-2 rounded-full bg-ink/20 transition-[background-color,transform] duration-300 ease-(--ease-spring) group-hover/dot:scale-125 group-hover/dot:bg-ink/50 group-active/dot:scale-90 group-aria-pressed/dot:w-5 group-aria-pressed/dot:bg-accent"></span>
+              </button>
+            ))}
+          </div>
         </div>
-      </article>
-      <figcaption class="mt-4 text-center text-xs text-muted lg:text-right">Sample client story — names and details are illustrative.</figcaption>
+      </div>
     </figure>
   </div>
 </section>
@@ -113,39 +139,69 @@ const star = "M12 2.8l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 16.8l-5.4 2.9 1-6.1-4.4-4.3
 </style>
 
 <script>
-  import { gsap, reduced } from "../scripts/motion";
-  const card = document.getElementById("ticket");
-  if (card && !reduced) {
-    const q = (s: string) => [...card.querySelectorAll<HTMLElement>(s)];
-    const open = card.querySelector(".tk-open")!, resolved = card.querySelector(".tk-resolved")!;
-    const stamp = card.querySelector(".tk-stamp")!, caret = card.querySelector(".tk-caret")!;
-    const tilt = matchMedia("(min-width: 1024px)").matches ? 0.6 : 0;
+  import { gsap, ScrollTrigger, reduced } from "../scripts/motion";
 
-    // Start state: ticket still open, unrated, empty reply
-    gsap.set(card, { y: 60, opacity: 0, rotate: -1.5 });
-    gsap.set(open, { opacity: 1 });
-    gsap.set(resolved, { opacity: 0, scale: 0.6 });
-    gsap.set(q(".tk-event"), { opacity: 0, x: -10 });
-    gsap.set(q(".tk-star-fill"), { scale: 0, transformOrigin: "50% 50%" });
-    gsap.set(q(".tk-score"), { opacity: 0 });
-    gsap.set(q(".tk-word"), { opacity: 0 });
-    gsap.set(q(".tk-meta"), { opacity: 0, y: 8 });
-    gsap.set(stamp, { opacity: 0, scale: 2.4, rotate: -30 });
+  const deck = document.querySelector<HTMLElement>(".tk-deck");
+  if (deck) {
+    const cards = [...deck.querySelectorAll<HTMLElement>(".ticket")];
+    const dots = [...document.querySelectorAll<HTMLButtonElement>(".tk-dot")];
+    const topic = document.querySelector(".tk-topic")!;
+    const tilt = () => (matchMedia("(min-width: 1024px)").matches ? 0.6 : 0);
+    let tl: gsap.core.Timeline | null = null;
+    let inView = false;
 
-    gsap.timeline({ scrollTrigger: { trigger: card, start: "top 75%", once: true }, defaults: { ease: "power3.out" } })
-      .to(card, { y: 0, opacity: 1, rotate: tilt, duration: 0.9, ease: "expo.out" })
-      .to(q(".tk-event"), { opacity: 1, x: 0, duration: 0.4, stagger: 0.28 }, "-=0.3")
-      // status flips Open → Resolved, stamp slams down with a little shake
-      .to(open, { opacity: 0, scale: 0.6, duration: 0.25 }, "+=0.15")
-      .to(resolved, { opacity: 1, scale: 1, duration: 0.45, ease: "back.out(3)" }, "<0.1")
-      .to(stamp, { opacity: 1, scale: 1, rotate: -12, duration: 0.35, ease: "power4.in" }, "<")
-      .to(card, { keyframes: { x: [-4, 4, -2, 0] }, duration: 0.25, ease: "none" })
-      // stars pop in one by one
-      .to(q(".tk-star-fill"), { scale: 1, duration: 0.4, ease: "back.out(3)", stagger: 0.12 }, "-=0.05")
-      .to(q(".tk-score"), { opacity: 1, duration: 0.3 }, "-=0.1")
-      // reply "types" in word by word, caret blinking at the end
-      .set(caret, { opacity: 1 })
-      .to(q(".tk-word"), { opacity: 1, duration: 0.01, stagger: 0.055 })
-      .to(q(".tk-meta"), { opacity: 1, y: 0, duration: 0.4, stagger: 0.1 }, "+=0.1");
+    const q = (card: HTMLElement, s: string) => [...card.querySelectorAll<HTMLElement>(s)];
+    const sync = () => tl && (inView ? tl.play() : tl.pause());
+
+    /** Put a card into its "ticket still open" start state */
+    const reset = (c: HTMLElement) => {
+      gsap.set(q(c, ".tk-open"), { opacity: 1, scale: 1 });
+      gsap.set(q(c, ".tk-resolved"), { opacity: 0, scale: 0.6 });
+      gsap.set(q(c, ".tk-event"), { opacity: 0, x: -10 });
+      gsap.set(q(c, ".tk-star-fill"), { scale: 0, transformOrigin: "50% 50%" });
+      gsap.set(q(c, ".tk-score"), { opacity: 0 });
+      gsap.set(q(c, ".tk-word"), { opacity: 0 });
+      gsap.set(q(c, ".tk-caret"), { opacity: 0 });
+      gsap.set(q(c, ".tk-meta"), { opacity: 0, y: 8 });
+      gsap.set(q(c, ".tk-stamp"), { opacity: 0, scale: 2.4, rotate: -30 });
+    };
+
+    const show = (i: number) => {
+      tl?.kill();
+      cards.forEach((c, ci) => {
+        if (ci === i) c.removeAttribute("aria-hidden");
+        else { c.setAttribute("aria-hidden", "true"); gsap.set(c, { autoAlpha: 0 }); }
+      });
+      dots.forEach((d, di) => d.setAttribute("aria-pressed", String(di === i)));
+      topic.textContent = `Story ${i + 1}/${cards.length} · ${dots[i].dataset.company}`;
+      const c = cards[i];
+
+      if (reduced) { gsap.set(c, { autoAlpha: 1 }); tl = null; return; } // final state, no auto-rotate
+
+      reset(c);
+      // Snappy story: ~4 s to resolve, then a hold long enough to read the quote
+      tl = gsap.timeline({ paused: true, defaults: { ease: "power3.out" } })
+        .fromTo(c, { autoAlpha: 0, y: 28, rotate: -1.2 }, { autoAlpha: 1, y: 0, rotate: tilt(), duration: 0.55, ease: "expo.out" })
+        .to(q(c, ".tk-event"), { opacity: 1, x: 0, duration: 0.3, stagger: 0.16 }, "-=0.2")
+        .to(q(c, ".tk-open"), { opacity: 0, scale: 0.6, duration: 0.2 }, "+=0.05")
+        .to(q(c, ".tk-resolved"), { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(3)" }, "<0.05")
+        .to(q(c, ".tk-stamp"), { opacity: 1, scale: 1, rotate: -12, duration: 0.28, ease: "power4.in" }, "<")
+        .to(c, { keyframes: { x: [-4, 4, -2, 0] }, duration: 0.22, ease: "none" })
+        .to(q(c, ".tk-star-fill"), { scale: 1, duration: 0.3, ease: "back.out(3)", stagger: 0.07 }, "-=0.05")
+        .to(q(c, ".tk-score"), { opacity: 1, duration: 0.2 }, "-=0.1")
+        .set(q(c, ".tk-caret"), { opacity: 1 })
+        .to(q(c, ".tk-word"), { opacity: 1, duration: 0.01, stagger: 0.035 })
+        .to(q(c, ".tk-meta"), { opacity: 1, y: 0, duration: 0.3, stagger: 0.08 }, "+=0.05")
+        .to({}, { duration: 4.5 }) // read time
+        .to(c, { autoAlpha: 0, y: -14, duration: 0.35, ease: "power2.in" })
+        .set(c, { y: 0 })
+        .call(() => show((i + 1) % cards.length));
+      sync();
+    };
+
+    dots.forEach((d, di) => d.addEventListener("click", () => show(di)));
+    // Plays while the deck is on screen; pauses off-screen (no hover pause)
+    ScrollTrigger.create({ trigger: deck, start: "top 85%", end: "bottom top", onToggle: (st) => { inView = st.isActive; sync(); } });
+    show(0);
   }
 </script>

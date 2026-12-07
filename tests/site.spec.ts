@@ -148,3 +148,15 @@ test("AI support tile switches between example conversations", async ({ page }) 
   // only the active conversation is exposed to assistive tech
   await expect(tile.locator('.chat-scene:not([aria-hidden="true"])')).toHaveCount(1);
 });
+
+test("testimonial deck switches between client stories", async ({ page }) => {
+  await page.goto("/#testimonial");
+  const dots = page.locator(".tk-dot");
+  await expect(dots).toHaveCount(4);
+  await dots.nth(1).scrollIntoViewIfNeeded();
+  await dots.nth(1).click();
+  await expect(page.locator(".tk-topic")).toHaveText(/Story 2\/4 · Contoso Digital/);
+  await expect(dots.nth(1)).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator('.ticket:not([aria-hidden="true"])')).toHaveCount(1);
+  await expect(page.locator('.ticket:not([aria-hidden="true"])')).toContainText("Daniel Reyes");
+});

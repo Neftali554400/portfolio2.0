@@ -133,29 +133,82 @@ export const process: Step[] = [
   { title: "Report & improve", text: "Clear monthly reports in plain language, plus suggestions to keep the site fast and safe.", points: ["Monthly care report", "Speed & security tweaks"] },
 ];
 
-// TODO: replace with a real testimonial (and ask permission to use their name/photo).
-export const testimonial: Testimonial = {
-  // Fictional sample client (Northwind Traders is a well-known made-up demo company) — swap for a real testimonial before launch.
-  quote: "When a plugin update broke our checkout, Michael had the store back online in under 30 minutes, fixed the real cause, and kept us posted the whole way. That's why we stay.",
-  name: "Sarah Whitfield",
-  role: "Operations Manager",
-  company: "Northwind Traders",
-  initials: "SW",
-  ticket: {
-    id: "#4821",
-    subject: "Checkout broken after plugin update",
-    timeline: [
-      { time: "Mon 09:12", text: "Store checkout failing after WooCommerce update" },
-      { time: "Mon 09:40", text: "Rolled back from backup · store live again" },
-      { time: "Mon 15:20", text: "Conflict fixed on staging · update re-applied safely" },
-    ],
-    csat: 5,
-    meta: [
-      { k: "Downtime", v: "28 min" },
-      { k: "Care plan", v: "Renewed" },
-    ],
+// TODO: replace with real testimonials (and ask permission to use names/photos).
+// All companies below are well-known fictional demo names (Microsoft sample companies) — illustrative only.
+export const testimonials: Testimonial[] = [
+  {
+    quote: "When a plugin update broke our checkout, Michael had the store back online in under 30 minutes, fixed the real cause, and kept us posted the whole way. That's why we stay.",
+    name: "Sarah Whitfield",
+    role: "Operations Manager",
+    company: "Northwind Traders",
+    initials: "SW",
+    ticket: {
+      id: "#4821",
+      subject: "Checkout broken after plugin update",
+      timeline: [
+        { time: "Mon 09:12", text: "Store checkout failing after WooCommerce update" },
+        { time: "Mon 09:40", text: "Rolled back from backup · store live again" },
+        { time: "Mon 15:20", text: "Conflict fixed on staging · update re-applied safely" },
+      ],
+      csat: 5,
+      meta: [{ k: "Downtime", v: "28 min" }, { k: "Care plan", v: "Renewed" }],
+    },
   },
-};
+  {
+    quote: "As our white-label partner, Michael is invisible to our clients in the best way — sites stay updated, problems get fixed before they notice, and his reports make us look great.",
+    name: "Daniel Reyes",
+    role: "Agency Director",
+    company: "Contoso Digital",
+    initials: "DR",
+    ticket: {
+      id: "#5307",
+      subject: "Client site hacked overnight",
+      timeline: [
+        { time: "Tue 07:30", text: "Malware alert on an agency client's site" },
+        { time: "Tue 08:15", text: "Cleaned, restored and all passwords reset" },
+        { time: "Tue 11:00", text: "Incident report sent in the agency's branding" },
+      ],
+      csat: 5,
+      meta: [{ k: "Downtime", v: "45 min" }, { k: "Report", v: "White-label" }],
+    },
+  },
+  {
+    quote: "Our site went from painfully slow to fast in a week. Michael explained every change in plain English, and enquiries picked up straight away.",
+    name: "Priya Nair",
+    role: "Marketing Lead",
+    company: "Fabrikam Studio",
+    initials: "PN",
+    ticket: {
+      id: "#5562",
+      subject: "Homepage slow on mobile",
+      timeline: [
+        { time: "Wed 10:02", text: "Mobile load time of 7.1s reported" },
+        { time: "Thu 14:30", text: "Images, caching and scripts optimised" },
+        { time: "Fri 09:15", text: "PageSpeed 41 → 88 confirmed with the client" },
+      ],
+      csat: 5,
+      meta: [{ k: "PageSpeed", v: "41 → 88" }, { k: "Care plan", v: "Started" }],
+    },
+  },
+  {
+    quote: "I don't think about our website anymore — and that's the point. Updates, backups and the odd emergency are just handled, and Michael always tells us what he did.",
+    name: "Tom Becker",
+    role: "Founder",
+    company: "Tailspin Toys",
+    initials: "TB",
+    ticket: {
+      id: "#5718",
+      subject: "Contact form not sending emails",
+      timeline: [
+        { time: "Mon 16:40", text: "Contact form emails failing" },
+        { time: "Mon 17:05", text: "SMTP login renewed · test email delivered" },
+        { time: "Mon 17:10", text: "Logged in the monthly care report" },
+      ],
+      csat: 5,
+      meta: [{ k: "Fix time", v: "25 min" }, { k: "Care plan", v: "Renewed" }],
+    },
+  },
+];
 
 export const faqs: Faq[] = [
   { q: "What does WordPress maintenance include?", a: "Core, theme and plugin updates (tested first), verified backups, security scans and hardening, uptime monitoring, speed checks and a monthly report — plus fixes when something breaks." },
