@@ -7,9 +7,9 @@
 import type { Link, Stat } from "./types";
 
 export const profile = {
-  name: "Michael Neftali",
+  name: "Michael Obinali",
   firstName: "Michael",
-  initials: "MN",
+  initials: "MO",
   title: "Customer Success Manager | AI Builder | QA Engineer",
   city: "[City, Country]", // TODO
   /** IANA timezone for the live clock tile, e.g. "Europe/London", "America/New_York". */

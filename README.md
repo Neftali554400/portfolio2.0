@@ -23,8 +23,8 @@ npm run preview    # serve the built site
 | Services, case studies, process steps, testimonial, FAQs, bento terminal/chat lines | `src/data/content.ts` |
 | Your portrait | replace `src/assets/portrait.png` (transparent PNG works best) |
 | Social share image | replace `public/og.png` (1200×630) |
-| Logo (animated cursor, used in nav + intro) | `src/assets/logo-animated.svg` — rendered by `src/components/ui/Logo.astro` |
-| Favicon / iOS icon | `public/favicon.svg`, `public/favicon-32.png`, `public/apple-touch-icon.png` (from the Neftali logo kit) |
+| Logo (animated cursor, used in nav + intro) | `src/assets/logo-animated.svg` — **temporary text logo; replace with the final SVG** (rendered by `src/components/ui/Logo.astro`) |
+| Favicon / iOS icon | `public/favicon.svg`, `public/favicon-32.png`, `public/apple-touch-icon.png` (check + cursor mark, no name — keep or replace with the new logo kit) |
 | Domain (canonical, sitemap, OG URLs) | `SITE_URL` in `astro.config.mjs` or `SITE_URL=https://… npm run build` |
 | Colours, fonts, radii, easing | `@theme` block in `src/styles.css` |
 | Impact calculator assumptions | `src/scripts/impact.ts` (+ the disclaimer in `Calculator.astro`) |
