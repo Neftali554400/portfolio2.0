@@ -37,6 +37,13 @@ export const terminalTests = [
   "mobile nav › opens and traps focus",
 ];
 
+/** Bento "backlog" tile — illustrative weekly open tickets; AI triage goes live at `liveAt` (bar index). */
+export const backlog = {
+  weeks: [142, 151, 138, 146, 131, 104, 92, 83, 74, 69, 63, 60],
+  liveAt: 4,
+  drop: 58, // % reduction shown on the tile
+};
+
 export const chat = [
   { from: "user", text: "Customer says their invoice export is broken 😩" },
   { from: "ai", text: "Found it: known bug in v2.3 export. Drafted a reply with the workaround + linked ticket QA-482." },

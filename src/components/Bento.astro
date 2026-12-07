@@ -1,7 +1,7 @@
 ---
 import SectionLabel from "./ui/SectionLabel.astro";
-import { terminalTests, chat } from "../data/content";
-import { profile, tools } from "../data/profile";
+import { terminalTests, chat, backlog } from "../data/content";
+import { profile } from "../data/profile";
 const health = 92; // TODO: illustrative client-health score
 const R = 70, C = Math.PI * R; // half-circle gauge
 ---
@@ -69,15 +69,37 @@ const R = 70, C = Math.PI * R; // half-circle gauge
         </ol>
       </article>
 
-      <!-- Tools -->
-      <article class="relative overflow-hidden rounded-[var(--radius-card)] bg-accent p-6 md:col-span-3 md:p-8" data-reveal aria-labelledby="tools-title">
-        <h3 id="tools-title" class="font-display text-xl font-semibold">My toolbox</h3>
-        <p class="mt-1 text-sm text-ink/70">CS platforms, test frameworks and AI — fluent in all three.</p>
-        <ul class="mt-6 flex flex-wrap gap-2">
-          {tools.map((t) => (
-            <li class="rounded-full border border-ink/15 bg-white/55 px-3.5 py-1.5 text-sm font-medium transition-[background-color,transform] duration-300 ease-(--ease-spring) hover:-translate-y-0.5 hover:bg-white">{t}</li>
-          ))}
-        </ul>
+      <!-- Backlog: animated bar chart -->
+      <article class="backlog relative overflow-hidden rounded-[var(--radius-card)] bg-accent p-6 md:col-span-3 md:p-8" data-reveal aria-labelledby="bk-title">
+        <div class="flex items-start justify-between gap-4">
+          <div>
+            <h3 id="bk-title" class="font-display text-xl font-semibold">Backlog, cut in half</h3>
+            <p class="mt-1 text-sm text-ink/75">Example: weekly open support tickets, before and after AI triage.</p>
+          </div>
+          <p class="display shrink-0 text-5xl" aria-label={`${backlog.drop}% fewer open tickets`}><span aria-hidden="true">−<span data-count={backlog.drop}>{backlog.drop}</span>%</span></p>
+        </div>
+
+        <div class="relative mt-8" role="img" aria-label={`Bar chart: open tickets fall from about ${backlog.weeks[0]} to ${backlog.weeks.at(-1)} per week after AI triage goes live in week ${backlog.liveAt + 1}.`}>
+          <div class="flex h-44 items-end gap-1.5 md:gap-2" aria-hidden="true">
+            {backlog.weeks.map((v, i) => (
+              <div class="bk-col group/bar relative flex h-full flex-1 items-end">
+                <div
+                  class:list={["bk-bar w-full origin-bottom rounded-t-md transition-[background-color] duration-200", i < backlog.liveAt ? "bg-ink/30 group-hover/bar:bg-ink/50" : "bg-ink group-hover/bar:bg-white"]}
+                  style={`height:${(v / Math.max(...backlog.weeks)) * 100}%`}
+                ></div>
+                <span class="pointer-events-none absolute -top-7 left-1/2 -translate-x-1/2 rounded-md bg-ink px-1.5 py-0.5 text-[0.6875rem] font-medium text-base opacity-0 transition-opacity duration-200 group-hover/bar:opacity-100">{v}</span>
+              </div>
+            ))}
+          </div>
+          <!-- "AI triage live" marker between the before/after bars -->
+          <div class="bk-marker pointer-events-none absolute inset-y-0 origin-bottom" style={`left:calc(${(backlog.liveAt / backlog.weeks.length) * 100}% - 1px)`} aria-hidden="true">
+            <div class="h-full border-l-2 border-dashed border-ink/70"></div>
+            <span class="bk-chip absolute -top-3 left-2 inline-flex items-center gap-1.5 rounded-full bg-ink px-2.5 py-1 text-xs font-semibold whitespace-nowrap text-accent">
+              <span class="size-1.5 rounded-full bg-accent"></span>AI triage live
+            </span>
+          </div>
+          <div class="mt-2 flex justify-between text-xs text-ink/75" aria-hidden="true"><span>Week 1</span><span>Week {backlog.weeks.length}</span></div>
+        </div>
       </article>
     </div>
   </div>
@@ -90,6 +112,7 @@ const R = 70, C = Math.PI * R; // half-circle gauge
 
 <script>
   import { gsap, ScrollTrigger, reduced } from "../scripts/motion";
+  import { backlog } from "../data/content";
 
   // Live clock
   const clock = document.getElementById("clock") as HTMLTimeElement;
@@ -119,6 +142,23 @@ const R = 70, C = Math.PI * R; // half-circle gauge
       chatTl.to(m, { autoAlpha: 1, y: 0, duration: 0.45, ease: "back.out(2)" }, i === 0 ? "+=0.2" : "+=0.5");
     });
     ScrollTrigger.create({ trigger: "#chat", start: "top 85%", end: "bottom top", onToggle: (s) => (s.isActive ? chatTl.play() : chatTl.pause()) });
+
+    // Backlog: bars grow in one by one, then the "AI triage live" marker draws and its chip pops
+    const bk = document.querySelector<HTMLElement>(".backlog")!;
+    const bars = [...bk.querySelectorAll<HTMLElement>(".bk-bar")];
+    let breathe: gsap.core.Tween | null = null;
+    gsap.timeline({
+      scrollTrigger: { trigger: bk, start: "top 80%", once: true },
+      // Only after every bar has fully grown: gentle idle "breathing" on the after-launch bars
+      onComplete: () => {
+        breathe = gsap.fromTo(bars.slice(backlog.liveAt), { scaleY: 1 }, { scaleY: 0.94, duration: 1.4, ease: "sine.inOut", yoyo: true, repeat: -1, stagger: { each: 0.12 } });
+      },
+    })
+      .from(bars, { scaleY: 0, duration: 0.7, ease: "back.out(1.6)", stagger: 0.07 })
+      .from(bk.querySelector(".bk-marker"), { scaleY: 0, duration: 0.5, ease: "power3.out" }, "-=0.55")
+      .from(bk.querySelector(".bk-chip"), { scale: 0.6, autoAlpha: 0, y: 6, duration: 0.45, ease: "back.out(2.4)" }, "-=0.15");
+    // Pause the idle loop while the tile is off-screen
+    ScrollTrigger.create({ trigger: bk, start: "top bottom", end: "bottom top", onToggle: (st) => (st.isActive ? breathe?.resume() : breathe?.pause()) });
 
     // Gauge sweeps in
     const arc = document.getElementById("gauge-arc")!;
