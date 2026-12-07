@@ -76,7 +76,7 @@ const R = 70, C = Math.PI * R; // half-circle gauge
             <h3 id="bk-title" class="font-display text-xl font-semibold">Backlog, cut in half</h3>
             <p class="mt-1 text-sm text-ink/75">Example: weekly open support tickets, before and after AI triage.</p>
           </div>
-          <p class="display shrink-0 text-5xl" aria-label={`${backlog.drop}% fewer open tickets`}><span aria-hidden="true">−<span data-count={backlog.drop}>{backlog.drop}</span>%</span></p>
+          <p class="display shrink-0 text-5xl"><span class="sr-only">{backlog.drop}% fewer open tickets</span><span aria-hidden="true">−<span data-count={backlog.drop}>{backlog.drop}</span>%</span></p>
         </div>
 
         <div class="relative mt-8" role="img" aria-label={`Bar chart: open tickets fall from about ${backlog.weeks[0]} to ${backlog.weeks.at(-1)} per week after AI triage goes live in week ${backlog.liveAt + 1}.`}>
