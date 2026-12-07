@@ -9,6 +9,14 @@ const SITE_URL = process.env.SITE_URL ?? "https://michael-obinali.netlify.app";
 
 export default defineConfig({
   site: SITE_URL,
-  integrations: [sitemap()],
+  integrations: [
+    sitemap({
+      // One-page site: a single, complete entry. (#section anchors are deliberately not listed —
+      // search engines ignore URL fragments and would treat them as duplicates.)
+      changefreq: "monthly",
+      priority: 1.0,
+      lastmod: new Date(), // build date
+    }),
+  ],
   vite: { plugins: [tailwindcss()] },
 });

@@ -114,3 +114,24 @@ test("page has one h1, a skip link and alt text on images", async ({ page }) => 
   const missingAlt = await page.$$eval("img", (imgs) => imgs.filter((i) => !i.hasAttribute("alt")).length);
   expect(missingAlt).toBe(0);
 });
+
+test("robots.txt and sitemap are valid for search engines", async ({ request, baseURL }) => {
+  const robots = await (await request.get("/robots.txt")).text();
+  expect(robots).toContain("User-agent: *");
+  const sitemapUrl = robots.match(/Sitemap: (\S+)/)![1];
+  expect(sitemapUrl).toMatch(/\/sitemap-index\.xml$/);
+
+  const index = await request.get("/sitemap-index.xml");
+  expect(index.ok()).toBeTruthy();
+  const urls = await (await request.get("/sitemap-0.xml")).text();
+  expect(urls).toMatch(/<loc>https?:\/\/[^<]+\/<\/loc>/);
+  expect(urls).toContain("<lastmod>");
+  expect(urls).not.toContain("#"); // fragments must never be listed
+});
+
+test("meta description leads with the tagline", async ({ page }) => {
+  await page.goto("/");
+  const desc = await page.locator('meta[name="description"]').getAttribute("content");
+  expect(desc).toMatch(/^I help SaaS teams keep customers longer/);
+  expect(desc!.length).toBeLessThanOrEqual(160);
+});

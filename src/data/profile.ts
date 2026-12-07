@@ -15,8 +15,8 @@ export const profile = {
   /** IANA timezone for the live clock tile, e.g. "Europe/London", "America/New_York". */
   timezone: "Africa/Lagos", // West Africa Time (covers all of Nigeria)
   timezoneLabel: "WAT (UTC+1)",
-  /** Short role line shown on the portrait card in About. */
-  tagline: "Customer Success · AI Builder · QA Engineer",
+  /** Outcome-focused tagline: shown on the portrait card and used to open the meta description. */
+  tagline: "I help SaaS teams keep customers longer — with AI workflows and rock-solid QA.",
   email: "michael.neftali@gmail.com",
   linkedin: "https://www.linkedin.com/in/your-handle", // TODO
   github: "https://github.com/Neftali554400",
@@ -27,8 +27,8 @@ export const profile = {
 
 export const seo = {
   title: `${profile.name} — Customer Success, AI Workflows & QA`,
-  description:
-    "Customer Success Manager who builds AI workflows and tests software. I keep customers happy, products reliable and workflows smart.",
+  // ~155 chars: tagline first so it shows in search results and link previews
+  description: `${profile.tagline} Customer Success Manager, AI builder and QA engineer in ${profile.city}.`,
 };
 
 export const nav: Link[] = [
