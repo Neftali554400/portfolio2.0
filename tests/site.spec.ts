@@ -203,22 +203,22 @@ test.describe("terminal splash", () => {
 });
 
 test.describe("theme", () => {
-  test("starts dark (even on a light system) and can be toggled + remembered", async ({ browser }) => {
-    const ctx = await browser.newContext({ colorScheme: "light" });
+  test("starts light (even on a dark system) and can be toggled + remembered", async ({ browser }) => {
+    const ctx = await browser.newContext({ colorScheme: "dark" });
     const page = await ctx.newPage();
     await page.addInitScript(() => { (window as any).__NO_SPLASH__ = true; });
     await page.goto("/");
     const html = page.locator("html");
-    await expect(html).toHaveAttribute("data-theme", "dark");
+    await expect(html).toHaveAttribute("data-theme", "light");
 
     const toggle = page.locator(".theme-toggle").first();
-    await expect(toggle).toHaveAttribute("aria-label", "Switch to light mode");
-    await toggle.click();
-    await expect(html).toHaveAttribute("data-theme", "light");
     await expect(toggle).toHaveAttribute("aria-label", "Switch to dark mode");
+    await toggle.click();
+    await expect(html).toHaveAttribute("data-theme", "dark");
+    await expect(toggle).toHaveAttribute("aria-label", "Switch to light mode");
 
     await page.reload();
-    await expect(html).toHaveAttribute("data-theme", "light"); // saved choice beats the dark default
+    await expect(html).toHaveAttribute("data-theme", "dark"); // saved choice beats the light default
     await ctx.close();
   });
 });

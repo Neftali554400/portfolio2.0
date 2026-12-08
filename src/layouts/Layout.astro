@@ -17,7 +17,7 @@ const ogImage = new URL("/og.png", Astro.site);
     <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={bodyFont} as="font" type="font/woff2" crossorigin />
     <link rel="canonical" href={canonical} />
-    <meta name="theme-color" content="#11100F" />
+    <meta name="theme-color" content="#FDFDFD" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -54,9 +54,9 @@ const ogImage = new URL("/og.png", Astro.site);
     <script is:inline>
       (function () {
         var d = document.documentElement;
-        // Theme: saved choice, else dark
+        // Theme: saved choice, else light
         var t; try { t = localStorage.getItem("theme"); } catch (e) {}
-        if (t !== "light" && t !== "dark") t = "dark"; // dark by default; a saved choice wins
+        if (t !== "light" && t !== "dark") t = "light"; // light by default; a saved choice wins
         d.setAttribute("data-theme", t);
         var mc = document.querySelector('meta[name="theme-color"]'); if (mc) mc.setAttribute("content", t === "dark" ? "#11100F" : "#FDFDFD");
         if (!matchMedia("(prefers-reduced-motion: reduce)").matches) d.classList.add("js-motion");
