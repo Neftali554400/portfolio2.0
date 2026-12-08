@@ -131,98 +131,102 @@ const R = 70, C = Math.PI * R; // half-circle gauge
 </style>
 
 <script>
-  import { gsap, ScrollTrigger, reduced } from "../scripts/motion";
+  import { gsap, ScrollTrigger, reduced, whenIdle } from "../scripts/motion";
   import { backlog } from "../data/content";
+  // wire up when idle so it never blocks first paint / the splash
+  whenIdle(() => {
 
-  // Live clock
-  const clock = document.getElementById("clock") as HTMLTimeElement;
-  const tz = clock.dataset.tz || "UTC";
-  const fmt = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: tz });
-  const tick = () => { const d = new Date(); clock.textContent = fmt.format(d); clock.dateTime = d.toISOString(); };
-  tick(); setInterval(tick, 15_000);
 
-  /* ── AI chat: rotate through several support conversations ── */
-  {
-    const tile = document.querySelector<HTMLElement>(".chat-tile")!;
-    const scenes = [...tile.querySelectorAll<HTMLElement>(".chat-scene")];
-    const dots = [...tile.querySelectorAll<HTMLButtonElement>(".chat-dot")];
-    const topic = tile.querySelector(".chat-topic")!;
-    const topics = dots.map((d) => d.getAttribute("aria-label")!.replace(/^Show example \d+: /, ""));
-    let current = 0, inView = false;
-    let tl: gsap.core.Timeline | null = null;
+    // Live clock
+    const clock = document.getElementById("clock") as HTMLTimeElement;
+    const tz = clock.dataset.tz || "UTC";
+    const fmt = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: tz });
+    const tick = () => { const d = new Date(); clock.textContent = fmt.format(d); clock.dateTime = d.toISOString(); };
+    tick(); setInterval(tick, 15_000);
 
-    const sync = () => (tl && (inView ? tl.play() : tl.pause()));
+    /* ── AI chat: rotate through several support conversations ── */
+    {
+      const tile = document.querySelector<HTMLElement>(".chat-tile")!;
+      const scenes = [...tile.querySelectorAll<HTMLElement>(".chat-scene")];
+      const dots = [...tile.querySelectorAll<HTMLButtonElement>(".chat-dot")];
+      const topic = tile.querySelector(".chat-topic")!;
+      const topics = dots.map((d) => d.getAttribute("aria-label")!.replace(/^Show example \d+: /, ""));
+      let current = 0, inView = false;
+      let tl: gsap.core.Timeline | null = null;
 
-    const show = (i: number) => {
-      tl?.kill();
-      current = i;
-      scenes.forEach((s, si) => {
-        const on = si === i;
-        gsap.set(s, { autoAlpha: on ? 1 : 0 });
-        on ? s.removeAttribute("aria-hidden") : s.setAttribute("aria-hidden", "true");
-      });
-      dots.forEach((d, di) => d.setAttribute("aria-pressed", String(di === i)));
-      topic.textContent = `Case ${i + 1}/${scenes.length} · ${topics[i]}`;
+      const sync = () => (tl && (inView ? tl.play() : tl.pause()));
 
-      const msgs = [...scenes[i].querySelectorAll<HTMLElement>(".chat-msg")];
-      const typing = scenes[i].querySelector<HTMLElement>(".chat-typing")!;
-      if (reduced) { gsap.set(msgs, { autoAlpha: 1, y: 0 }); tl = null; return; }
+      const show = (i: number) => {
+        tl?.kill();
+        current = i;
+        scenes.forEach((s, si) => {
+          const on = si === i;
+          gsap.set(s, { autoAlpha: on ? 1 : 0 });
+          on ? s.removeAttribute("aria-hidden") : s.setAttribute("aria-hidden", "true");
+        });
+        dots.forEach((d, di) => d.setAttribute("aria-pressed", String(di === i)));
+        topic.textContent = `Case ${i + 1}/${scenes.length} · ${topics[i]}`;
 
-      gsap.set(msgs, { autoAlpha: 0, y: 10 });
-      typing.classList.add("hidden");
-      tl = gsap.timeline({ paused: true });
-      // Snappy pacing: ~5–6 s per conversation
-      msgs.forEach((m, mi) => {
-        if (m.classList.contains("chat-ai")) {
-          tl!.call(() => { m.before(typing); typing.classList.remove("hidden"); }, [], "+=0.15")
-            .to({}, { duration: 0.55 })                                // "typing…"
-            .call(() => typing.classList.add("hidden"));
-        }
-        tl!.to(m, { autoAlpha: 1, y: 0, duration: 0.3, ease: "back.out(2)" }, mi === 0 ? "+=0.1" : "+=0.15");
-      });
-      tl.to({}, { duration: 2.2 })                                    // hold the finished conversation
-        .to(scenes[i], { autoAlpha: 0, y: -8, duration: 0.3, ease: "power2.in" })
-        .set(scenes[i], { y: 0 })
-        .call(() => show((i + 1) % scenes.length));
-      sync();
-    };
+        const msgs = [...scenes[i].querySelectorAll<HTMLElement>(".chat-msg")];
+        const typing = scenes[i].querySelector<HTMLElement>(".chat-typing")!;
+        if (reduced) { gsap.set(msgs, { autoAlpha: 1, y: 0 }); tl = null; return; }
 
-    dots.forEach((d, di) => d.addEventListener("click", () => show(di)));
-    // Plays whenever the tile is on screen (no hover pause — dots let people revisit a case)
-    ScrollTrigger.create({ trigger: tile, start: "top bottom", end: "bottom top", onToggle: (st) => { inView = st.isActive; sync(); } });
-    show(0);
-  }
+        gsap.set(msgs, { autoAlpha: 0, y: 10 });
+        typing.classList.add("hidden");
+        tl = gsap.timeline({ paused: true });
+        // Snappy pacing: ~5–6 s per conversation
+        msgs.forEach((m, mi) => {
+          if (m.classList.contains("chat-ai")) {
+            tl!.call(() => { m.before(typing); typing.classList.remove("hidden"); }, [], "+=0.15")
+              .to({}, { duration: 0.55 })                                // "typing…"
+              .call(() => typing.classList.add("hidden"));
+          }
+          tl!.to(m, { autoAlpha: 1, y: 0, duration: 0.3, ease: "back.out(2)" }, mi === 0 ? "+=0.1" : "+=0.15");
+        });
+        tl.to({}, { duration: 2.2 })                                    // hold the finished conversation
+          .to(scenes[i], { autoAlpha: 0, y: -8, duration: 0.3, ease: "power2.in" })
+          .set(scenes[i], { y: 0 })
+          .call(() => show((i + 1) % scenes.length));
+        sync();
+      };
 
-  if (!reduced) {
-    // Terminal: type tests out one by one, looping while visible
-    const lines = [...document.querySelectorAll<HTMLElement>(".term-line")];
-    const sum = document.getElementById("term-sum")!;
-    const run = gsap.timeline({ paused: true, repeat: -1, repeatDelay: 2.5 })
-      .set([...lines, sum], { autoAlpha: 0 })
-      .to(lines, { autoAlpha: 1, duration: 0.01, stagger: 0.45 })
-      .from(lines, { x: -8, duration: 0.3, stagger: 0.45 }, "<")
-      .to(sum, { autoAlpha: 1, duration: 0.3 }, "+=0.3");
-    ScrollTrigger.create({ trigger: "#term-lines", start: "top 85%", end: "bottom top", onToggle: (s) => (s.isActive ? run.play() : run.pause()) });
+      dots.forEach((d, di) => d.addEventListener("click", () => show(di)));
+      // Plays whenever the tile is on screen (no hover pause — dots let people revisit a case)
+      ScrollTrigger.create({ trigger: tile, start: "top bottom", end: "bottom top", onToggle: (st) => { inView = st.isActive; sync(); } });
+      show(0);
+    }
 
-    // Backlog: bars grow in one by one, then the "Care plan live" marker draws and its chip pops
-    const bk = document.querySelector<HTMLElement>(".backlog")!;
-    const bars = [...bk.querySelectorAll<HTMLElement>(".bk-bar")];
-    let breathe: gsap.core.Tween | null = null;
-    gsap.timeline({
-      scrollTrigger: { trigger: bk, start: "top 80%", once: true },
-      // Only after every bar has fully grown: gentle idle "breathing" on the after-launch bars
-      onComplete: () => {
-        breathe = gsap.fromTo(bars.slice(backlog.liveAt), { scaleY: 1 }, { scaleY: 0.94, duration: 1.4, ease: "sine.inOut", yoyo: true, repeat: -1, stagger: { each: 0.12 } });
-      },
-    })
-      .from(bars, { scaleY: 0, duration: 0.7, ease: "back.out(1.6)", stagger: 0.07 })
-      .from(bk.querySelector(".bk-marker"), { scaleY: 0, duration: 0.5, ease: "power3.out" }, "-=0.55")
-      .from(bk.querySelector(".bk-chip"), { scale: 0.6, autoAlpha: 0, y: 6, duration: 0.45, ease: "back.out(2.4)" }, "-=0.15");
-    // Pause the idle loop while the tile is off-screen
-    ScrollTrigger.create({ trigger: bk, start: "top bottom", end: "bottom top", onToggle: (st) => (st.isActive ? breathe?.resume() : breathe?.pause()) });
+    if (!reduced) {
+      // Terminal: type tests out one by one, looping while visible
+      const lines = [...document.querySelectorAll<HTMLElement>(".term-line")];
+      const sum = document.getElementById("term-sum")!;
+      const run = gsap.timeline({ paused: true, repeat: -1, repeatDelay: 2.5 })
+        .set([...lines, sum], { autoAlpha: 0 })
+        .to(lines, { autoAlpha: 1, duration: 0.01, stagger: 0.45 })
+        .from(lines, { x: -8, duration: 0.3, stagger: 0.45 }, "<")
+        .to(sum, { autoAlpha: 1, duration: 0.3 }, "+=0.3");
+      ScrollTrigger.create({ trigger: "#term-lines", start: "top 85%", end: "bottom top", onToggle: (s) => (s.isActive ? run.play() : run.pause()) });
 
-    // Gauge sweeps in
-    const arc = document.getElementById("gauge-arc")!;
-    gsap.fromTo(arc, { attr: { "stroke-dashoffset": arc.dataset.len } }, { attr: { "stroke-dashoffset": arc.dataset.target }, duration: 1.8, ease: "power3.out", scrollTrigger: { trigger: arc, start: "top 85%", once: true } });
-  }
+      // Backlog: bars grow in one by one, then the "Care plan live" marker draws and its chip pops
+      const bk = document.querySelector<HTMLElement>(".backlog")!;
+      const bars = [...bk.querySelectorAll<HTMLElement>(".bk-bar")];
+      let breathe: gsap.core.Tween | null = null;
+      gsap.timeline({
+        scrollTrigger: { trigger: bk, start: "top 80%", once: true },
+        // Only after every bar has fully grown: gentle idle "breathing" on the after-launch bars
+        onComplete: () => {
+          breathe = gsap.fromTo(bars.slice(backlog.liveAt), { scaleY: 1 }, { scaleY: 0.94, duration: 1.4, ease: "sine.inOut", yoyo: true, repeat: -1, stagger: { each: 0.12 } });
+        },
+      })
+        .from(bars, { scaleY: 0, duration: 0.7, ease: "back.out(1.6)", stagger: 0.07 })
+        .from(bk.querySelector(".bk-marker"), { scaleY: 0, duration: 0.5, ease: "power3.out" }, "-=0.55")
+        .from(bk.querySelector(".bk-chip"), { scale: 0.6, autoAlpha: 0, y: 6, duration: 0.45, ease: "back.out(2.4)" }, "-=0.15");
+      // Pause the idle loop while the tile is off-screen
+      ScrollTrigger.create({ trigger: bk, start: "top bottom", end: "bottom top", onToggle: (st) => (st.isActive ? breathe?.resume() : breathe?.pause()) });
+
+      // Gauge sweeps in
+      const arc = document.getElementById("gauge-arc")!;
+      gsap.fromTo(arc, { attr: { "stroke-dashoffset": arc.dataset.len } }, { attr: { "stroke-dashoffset": arc.dataset.target }, duration: 1.8, ease: "power3.out", scrollTrigger: { trigger: arc, start: "top 85%", once: true } });
+    }
+  });
 </script>

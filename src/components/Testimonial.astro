@@ -139,69 +139,73 @@ const star = "M12 2.8l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 16.8l-5.4 2.9 1-6.1-4.4-4.3
 </style>
 
 <script>
-  import { gsap, ScrollTrigger, reduced } from "../scripts/motion";
+  import { gsap, ScrollTrigger, reduced, whenIdle } from "../scripts/motion";
+  // wire up when idle so it never blocks first paint / the splash
+  whenIdle(() => {
 
-  const deck = document.querySelector<HTMLElement>(".tk-deck");
-  if (deck) {
-    const cards = [...deck.querySelectorAll<HTMLElement>(".ticket")];
-    const dots = [...document.querySelectorAll<HTMLButtonElement>(".tk-dot")];
-    const topic = document.querySelector(".tk-topic")!;
-    const tilt = () => (matchMedia("(min-width: 1024px)").matches ? 0.6 : 0);
-    let tl: gsap.core.Timeline | null = null;
-    let inView = false;
 
-    const q = (card: HTMLElement, s: string) => [...card.querySelectorAll<HTMLElement>(s)];
-    const sync = () => tl && (inView ? tl.play() : tl.pause());
+    const deck = document.querySelector<HTMLElement>(".tk-deck");
+    if (deck) {
+      const cards = [...deck.querySelectorAll<HTMLElement>(".ticket")];
+      const dots = [...document.querySelectorAll<HTMLButtonElement>(".tk-dot")];
+      const topic = document.querySelector(".tk-topic")!;
+      const tilt = () => (matchMedia("(min-width: 1024px)").matches ? 0.6 : 0);
+      let tl: gsap.core.Timeline | null = null;
+      let inView = false;
 
-    /** Put a card into its "ticket still open" start state */
-    const reset = (c: HTMLElement) => {
-      gsap.set(q(c, ".tk-open"), { opacity: 1, scale: 1 });
-      gsap.set(q(c, ".tk-resolved"), { opacity: 0, scale: 0.6 });
-      gsap.set(q(c, ".tk-event"), { opacity: 0, x: -10 });
-      gsap.set(q(c, ".tk-star-fill"), { scale: 0, transformOrigin: "50% 50%" });
-      gsap.set(q(c, ".tk-score"), { opacity: 0 });
-      gsap.set(q(c, ".tk-word"), { opacity: 0 });
-      gsap.set(q(c, ".tk-caret"), { opacity: 0 });
-      gsap.set(q(c, ".tk-meta"), { opacity: 0, y: 8 });
-      gsap.set(q(c, ".tk-stamp"), { opacity: 0, scale: 2.4, rotate: -30 });
-    };
+      const q = (card: HTMLElement, s: string) => [...card.querySelectorAll<HTMLElement>(s)];
+      const sync = () => tl && (inView ? tl.play() : tl.pause());
 
-    const show = (i: number) => {
-      tl?.kill();
-      cards.forEach((c, ci) => {
-        if (ci === i) c.removeAttribute("aria-hidden");
-        else { c.setAttribute("aria-hidden", "true"); gsap.set(c, { autoAlpha: 0 }); }
-      });
-      dots.forEach((d, di) => d.setAttribute("aria-pressed", String(di === i)));
-      topic.textContent = `Story ${i + 1}/${cards.length} · ${dots[i].dataset.company}`;
-      const c = cards[i];
+      /** Put a card into its "ticket still open" start state */
+      const reset = (c: HTMLElement) => {
+        gsap.set(q(c, ".tk-open"), { opacity: 1, scale: 1 });
+        gsap.set(q(c, ".tk-resolved"), { opacity: 0, scale: 0.6 });
+        gsap.set(q(c, ".tk-event"), { opacity: 0, x: -10 });
+        gsap.set(q(c, ".tk-star-fill"), { scale: 0, transformOrigin: "50% 50%" });
+        gsap.set(q(c, ".tk-score"), { opacity: 0 });
+        gsap.set(q(c, ".tk-word"), { opacity: 0 });
+        gsap.set(q(c, ".tk-caret"), { opacity: 0 });
+        gsap.set(q(c, ".tk-meta"), { opacity: 0, y: 8 });
+        gsap.set(q(c, ".tk-stamp"), { opacity: 0, scale: 2.4, rotate: -30 });
+      };
 
-      if (reduced) { gsap.set(c, { autoAlpha: 1 }); tl = null; return; } // final state, no auto-rotate
+      const show = (i: number) => {
+        tl?.kill();
+        cards.forEach((c, ci) => {
+          if (ci === i) c.removeAttribute("aria-hidden");
+          else { c.setAttribute("aria-hidden", "true"); gsap.set(c, { autoAlpha: 0 }); }
+        });
+        dots.forEach((d, di) => d.setAttribute("aria-pressed", String(di === i)));
+        topic.textContent = `Story ${i + 1}/${cards.length} · ${dots[i].dataset.company}`;
+        const c = cards[i];
 
-      reset(c);
-      // Snappy story: ~4 s to resolve, then a hold long enough to read the quote
-      tl = gsap.timeline({ paused: true, defaults: { ease: "power3.out" } })
-        .fromTo(c, { autoAlpha: 0, y: 28, rotate: -1.2 }, { autoAlpha: 1, y: 0, rotate: tilt(), duration: 0.55, ease: "expo.out" })
-        .to(q(c, ".tk-event"), { opacity: 1, x: 0, duration: 0.3, stagger: 0.16 }, "-=0.2")
-        .to(q(c, ".tk-open"), { opacity: 0, scale: 0.6, duration: 0.2 }, "+=0.05")
-        .to(q(c, ".tk-resolved"), { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(3)" }, "<0.05")
-        .to(q(c, ".tk-stamp"), { opacity: 1, scale: 1, rotate: -12, duration: 0.28, ease: "power4.in" }, "<")
-        .to(c, { keyframes: { x: [-4, 4, -2, 0] }, duration: 0.22, ease: "none" })
-        .to(q(c, ".tk-star-fill"), { scale: 1, duration: 0.3, ease: "back.out(3)", stagger: 0.07 }, "-=0.05")
-        .to(q(c, ".tk-score"), { opacity: 1, duration: 0.2 }, "-=0.1")
-        .set(q(c, ".tk-caret"), { opacity: 1 })
-        .to(q(c, ".tk-word"), { opacity: 1, duration: 0.01, stagger: 0.035 })
-        .to(q(c, ".tk-meta"), { opacity: 1, y: 0, duration: 0.3, stagger: 0.08 }, "+=0.05")
-        .to({}, { duration: 4.5 }) // read time
-        .to(c, { autoAlpha: 0, y: -14, duration: 0.35, ease: "power2.in" })
-        .set(c, { y: 0 })
-        .call(() => show((i + 1) % cards.length));
-      sync();
-    };
+        if (reduced) { gsap.set(c, { autoAlpha: 1 }); tl = null; return; } // final state, no auto-rotate
 
-    dots.forEach((d, di) => d.addEventListener("click", () => show(di)));
-    // Plays while the deck is on screen; pauses off-screen (no hover pause)
-    ScrollTrigger.create({ trigger: deck, start: "top 85%", end: "bottom top", onToggle: (st) => { inView = st.isActive; sync(); } });
-    show(0);
-  }
+        reset(c);
+        // Snappy story: ~4 s to resolve, then a hold long enough to read the quote
+        tl = gsap.timeline({ paused: true, defaults: { ease: "power3.out" } })
+          .fromTo(c, { autoAlpha: 0, y: 28, rotate: -1.2 }, { autoAlpha: 1, y: 0, rotate: tilt(), duration: 0.55, ease: "expo.out" })
+          .to(q(c, ".tk-event"), { opacity: 1, x: 0, duration: 0.3, stagger: 0.16 }, "-=0.2")
+          .to(q(c, ".tk-open"), { opacity: 0, scale: 0.6, duration: 0.2 }, "+=0.05")
+          .to(q(c, ".tk-resolved"), { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(3)" }, "<0.05")
+          .to(q(c, ".tk-stamp"), { opacity: 1, scale: 1, rotate: -12, duration: 0.28, ease: "power4.in" }, "<")
+          .to(c, { keyframes: { x: [-4, 4, -2, 0] }, duration: 0.22, ease: "none" })
+          .to(q(c, ".tk-star-fill"), { scale: 1, duration: 0.3, ease: "back.out(3)", stagger: 0.07 }, "-=0.05")
+          .to(q(c, ".tk-score"), { opacity: 1, duration: 0.2 }, "-=0.1")
+          .set(q(c, ".tk-caret"), { opacity: 1 })
+          .to(q(c, ".tk-word"), { opacity: 1, duration: 0.01, stagger: 0.035 })
+          .to(q(c, ".tk-meta"), { opacity: 1, y: 0, duration: 0.3, stagger: 0.08 }, "+=0.05")
+          .to({}, { duration: 4.5 }) // read time
+          .to(c, { autoAlpha: 0, y: -14, duration: 0.35, ease: "power2.in" })
+          .set(c, { y: 0 })
+          .call(() => show((i + 1) % cards.length));
+        sync();
+      };
+
+      dots.forEach((d, di) => d.addEventListener("click", () => show(di)));
+      // Plays while the deck is on screen; pauses off-screen (no hover pause)
+      ScrollTrigger.create({ trigger: deck, start: "top 85%", end: "bottom top", onToggle: (st) => { inView = st.isActive; sync(); } });
+      show(0);
+    }
+  });
 </script>

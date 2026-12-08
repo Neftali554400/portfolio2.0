@@ -39,18 +39,22 @@ import { process } from "../data/content";
 </section>
 
 <script>
-  import { gsap, ScrollTrigger } from "../scripts/motion";
-  const mm = gsap.matchMedia();
-  mm.add("(min-width: 1024px) and (prefers-reduced-motion: no-preference)", () => {
-    const track = document.getElementById("process-track")!;
-    const distance = () => track.scrollWidth - innerWidth;
-    gsap.to(track, {
-      x: () => -distance(), ease: "none",
-      scrollTrigger: {
-        trigger: "#process-pin", pin: true, start: "top top", end: () => `+=${distance()}`, scrub: 1, invalidateOnRefresh: true,
-        onUpdate: (s) => gsap.set("#process-bar", { scaleX: s.progress }),
-      },
+  import { gsap, ScrollTrigger, whenIdle } from "../scripts/motion";
+  // wire up when idle so it never blocks first paint / the splash
+  whenIdle(() => {
+
+    const mm = gsap.matchMedia();
+    mm.add("(min-width: 1024px) and (prefers-reduced-motion: no-preference)", () => {
+      const track = document.getElementById("process-track")!;
+      const distance = () => track.scrollWidth - innerWidth;
+      gsap.to(track, {
+        x: () => -distance(), ease: "none",
+        scrollTrigger: {
+          trigger: "#process-pin", pin: true, start: "top top", end: () => `+=${distance()}`, scrub: 1, invalidateOnRefresh: true,
+          onUpdate: (s) => gsap.set("#process-bar", { scaleX: s.progress }),
+        },
+      });
+      return () => ScrollTrigger.refresh();
     });
-    return () => ScrollTrigger.refresh();
   });
 </script>

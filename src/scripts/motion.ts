@@ -13,6 +13,13 @@ export const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 export const finePointer = matchMedia("(hover: hover) and (pointer: fine)").matches;
 export { gsap, ScrollTrigger };
 
+/**
+ * Run non-urgent setup when the browser is idle (each call is its own short task),
+ * so page-wide animation wiring never blocks first paint or the splash screen.
+ */
+export const whenIdle = (fn: () => void) =>
+  "requestIdleCallback" in window ? requestIdleCallback(() => fn(), { timeout: 1500 }) : setTimeout(fn, 120);
+
 /* ── Smooth scroll ─────────────────────────────────────────── */
 export const lenis: Lenis | null = reduced ? null : new Lenis({ lerp: 0.1, anchors: false });
 if (lenis) {
@@ -47,6 +54,7 @@ document.addEventListener("click", (e) => {
   requestAnimationFrame(() => scrollToTarget(hash));
 });
 
+whenIdle(() => {
 /* ── Scroll reveals (fade + 24px slide, staggered by group) ───── */
 if (!reduced) {
   const groups = new Map<Element, HTMLElement[]>();
@@ -140,4 +148,6 @@ if (finePointer && !reduced) {
 }
 
 // Recalculate trigger positions once fonts/images settle
+});
+
 addEventListener("load", () => ScrollTrigger.refresh());
