@@ -203,8 +203,8 @@ test.describe("terminal splash", () => {
 });
 
 test.describe("theme", () => {
-  test("follows the system setting and can be toggled + remembered", async ({ browser }) => {
-    const ctx = await browser.newContext({ colorScheme: "dark" });
+  test("starts dark (even on a light system) and can be toggled + remembered", async ({ browser }) => {
+    const ctx = await browser.newContext({ colorScheme: "light" });
     const page = await ctx.newPage();
     await page.addInitScript(() => { (window as any).__NO_SPLASH__ = true; });
     await page.goto("/");
@@ -218,7 +218,7 @@ test.describe("theme", () => {
     await expect(toggle).toHaveAttribute("aria-label", "Switch to dark mode");
 
     await page.reload();
-    await expect(html).toHaveAttribute("data-theme", "light"); // saved choice beats the system setting
+    await expect(html).toHaveAttribute("data-theme", "light"); // saved choice beats the dark default
     await ctx.close();
   });
 });

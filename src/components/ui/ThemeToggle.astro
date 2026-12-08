@@ -1,5 +1,5 @@
 ---
-/** Light / dark switch. Initial theme is resolved in <head> (saved choice → system setting) before first paint. */
+/** Light / dark switch. Initial theme is resolved in <head> (saved choice → dark) before first paint. */
 ---
 <button type="button" class="theme-toggle group relative grid size-11 place-items-center rounded-full border border-ink/15 text-ink transition-[background-color,border-color,transform] duration-300 ease-(--ease-spring) hover:border-ink/40 hover:bg-ink/5 active:scale-90" aria-label="Switch to dark mode" data-cursor="grow">
   <!-- sun (shown in dark mode → "switch to light") -->
@@ -23,7 +23,6 @@
   const root = document.documentElement;
   const buttons = [...document.querySelectorAll<HTMLButtonElement>(".theme-toggle")];
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const sys = matchMedia("(prefers-color-scheme: dark)");
 
   const label = () => {
     const dark = root.dataset.theme === "dark";
@@ -49,11 +48,5 @@
     }),
   );
 
-  // Follow the system setting until the visitor makes a choice
-  sys.addEventListener("change", (e) => {
-    let saved: string | null = null;
-    try { saved = localStorage.getItem("theme"); } catch {}
-    if (!saved) apply(e.matches ? "dark" : "light");
-  });
   label();
 </script>
