@@ -4,7 +4,6 @@ import { seo, profile } from "../data/profile";
 // Preload the two latin font files so headline metrics are final at first paint (prevents layout shift)
 import displayFont from "@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2?url";
 import bodyFont from "@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url";
-import monoFont from "@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2?url";
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = new URL("/og.png", Astro.site);
 ---
@@ -52,20 +51,14 @@ const ogImage = new URL("/og.png", Astro.site);
       sameAs: [profile.linkedin, profile.github].filter((u) => !u.includes("your-handle")),
     })} />
     <!-- Enable motion-dependent hidden states only when JS runs and the user allows motion -->
-    <script is:inline define:vars={{ monoFont }}>
+    <script is:inline>
       (function () {
         var d = document.documentElement;
         if (!matchMedia("(prefers-reduced-motion: reduce)").matches) d.classList.add("js-motion");
         // Terminal splash: once per browser session (force with ?splash, disable with ?nosplash or window.__NO_SPLASH__)
         try {
           var q = location.search, force = /[?&]splash\b/.test(q), off = /[?&]nosplash\b/.test(q) || window.__NO_SPLASH__;
-          if (!off && (force || !sessionStorage.getItem("splash-seen"))) {
-            d.classList.add("splash-on");
-            // the splash uses JetBrains Mono — fetch it early only when the splash will show
-            var l = document.createElement("link");
-            l.rel = "preload"; l.as = "font"; l.type = "font/woff2"; l.crossOrigin = ""; l.href = monoFont;
-            document.head.appendChild(l);
-          }
+          if (!off && (force || !sessionStorage.getItem("splash-seen"))) d.classList.add("splash-on");
         } catch (e) {}
       })();
     </script>

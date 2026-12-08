@@ -8,7 +8,9 @@
  * - Exit is a CRT "power-off": the window collapses to a line, then a dot, then the site appears.
  * - Page behind is `inert`; focus starts on the Enter key; reduced motion prints instantly + fades.
  */
-import "@fontsource-variable/jetbrains-mono/wght.css";
+// JetBrains Mono with font-display: optional — never competes with the page fonts or swaps mid-splash;
+// if it is not ready instantly the system monospace is used for this visit (and the font is cached for next time).
+import monoUrl from "@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2?url";
 import Logo from "./ui/Logo.astro";
 import { profile } from "../data/profile";
 
@@ -42,6 +44,7 @@ const boot = [
 ];
 const intro = `Welcome! I'm ${profile.firstName} — I keep WordPress sites fast, secure and always fixed.`;
 ---
+<style is:global set:html={`@font-face{font-family:"JetBrains Mono Variable";font-style:normal;font-display:optional;font-weight:100 800;src:url(${monoUrl}) format("woff2-variations");}`}></style>
 <div id="splash" class="fixed inset-0 z-[90] items-center justify-center overflow-y-auto bg-[#07080B] px-3 py-5 text-[#E6EDF3] md:px-8" role="dialog" aria-modal="true" aria-labelledby="splash-title" aria-describedby="splash-hint">
   <!-- ── ambience ───────────────────────────────────────── -->
   <div class="pointer-events-none fixed inset-0 overflow-hidden" aria-hidden="true">
