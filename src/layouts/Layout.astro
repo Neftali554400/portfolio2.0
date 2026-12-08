@@ -54,6 +54,11 @@ const ogImage = new URL("/og.png", Astro.site);
     <script is:inline>
       (function () {
         var d = document.documentElement;
+        // Theme: saved choice, else the system setting
+        var t; try { t = localStorage.getItem("theme"); } catch (e) {}
+        if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        d.setAttribute("data-theme", t);
+        var mc = document.querySelector('meta[name="theme-color"]'); if (mc) mc.setAttribute("content", t === "dark" ? "#11100F" : "#FDFDFD");
         if (!matchMedia("(prefers-reduced-motion: reduce)").matches) d.classList.add("js-motion");
         // Terminal splash: once per browser session (force with ?splash, disable with ?nosplash or window.__NO_SPLASH__)
         try {

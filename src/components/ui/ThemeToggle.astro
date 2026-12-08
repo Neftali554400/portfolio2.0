@@ -1,0 +1,59 @@
+---
+/** Light / dark switch. Initial theme is resolved in <head> (saved choice → system setting) before first paint. */
+---
+<button type="button" class="theme-toggle group relative grid size-11 place-items-center rounded-full border border-ink/15 text-ink transition-[background-color,border-color,transform] duration-300 ease-(--ease-spring) hover:border-ink/40 hover:bg-ink/5 active:scale-90" aria-label="Switch to dark mode" data-cursor="grow">
+  <!-- sun (shown in dark mode → "switch to light") -->
+  <svg class="tt-sun absolute size-5 transition-[transform,opacity] duration-500 ease-(--ease-spring)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+    <circle cx="12" cy="12" r="4.2" /><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6" />
+  </svg>
+  <!-- moon (shown in light mode → "switch to dark") -->
+  <svg class="tt-moon absolute size-5 transition-[transform,opacity] duration-500 ease-(--ease-spring)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a6.8 6.8 0 0 0 10.7 10.7Z" />
+  </svg>
+</button>
+
+<style>
+  .tt-sun { opacity: 0; transform: rotate(-90deg) scale(0.5); }
+  .tt-moon { opacity: 1; transform: none; }
+  :global(html[data-theme="dark"]) .tt-sun { opacity: 1; transform: none; }
+  :global(html[data-theme="dark"]) .tt-moon { opacity: 0; transform: rotate(90deg) scale(0.5); }
+</style>
+
+<script>
+  const root = document.documentElement;
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>(".theme-toggle")];
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const sys = matchMedia("(prefers-color-scheme: dark)");
+
+  const label = () => {
+    const dark = root.dataset.theme === "dark";
+    buttons.forEach((b) => b.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode"));
+  };
+  const apply = (t: "light" | "dark") => {
+    root.dataset.theme = t;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", t === "dark" ? "#11100F" : "#FDFDFD");
+    label();
+    document.dispatchEvent(new CustomEvent("theme:change", { detail: t }));
+  };
+
+  buttons.forEach((b) =>
+    b.addEventListener("click", () => {
+      const next = root.dataset.theme === "dark" ? "light" : "dark";
+      try { localStorage.setItem("theme", next); } catch {}
+      const r = b.getBoundingClientRect();
+      root.style.setProperty("--tx", `${r.left + r.width / 2}px`);
+      root.style.setProperty("--ty", `${r.top + r.height / 2}px`);
+      // circular reveal where supported; instant otherwise / for reduced motion
+      if (!reduce && "startViewTransition" in document) (document as any).startViewTransition(() => apply(next));
+      else apply(next);
+    }),
+  );
+
+  // Follow the system setting until the visitor makes a choice
+  sys.addEventListener("change", (e) => {
+    let saved: string | null = null;
+    try { saved = localStorage.getItem("theme"); } catch {}
+    if (!saved) apply(e.matches ? "dark" : "light");
+  });
+  label();
+</script>

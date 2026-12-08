@@ -10,7 +10,7 @@ const lastHead = last.slice(0, -lastWord.length);
 const chips = [
   { k: "WP", t: "23 plugins updated", s: "Backup verified · 0 conflicts", pos: "top-[16%] right-[6%]", depth: 28, dot: "bg-[#2f9e44]" },
   { k: "FIX", t: "Checkout fixed · 28 min", s: "Client updated ✓", pos: "top-[42%] right-[14%]", depth: 46, dot: "bg-accent" },
-  { k: "UP", t: "Uptime 99.98%", s: "Security scan clean", pos: "top-[63%] right-[4%]", depth: 18, dot: "bg-ink" },
+  { k: "UP", t: "Uptime 99.98%", s: "Security scan clean", pos: "top-[63%] right-[4%]", depth: 18, dot: "bg-ink/100" },
 ];
 ---
 <section id="top" class="hero relative isolate overflow-hidden pt-32 pb-12 md:pt-40 lg:pb-16">
@@ -18,8 +18,8 @@ const chips = [
   <div class="pointer-events-none absolute inset-0 -z-20" aria-hidden="true">
     <div data-parallax="12" class="absolute inset-0">
       <div class="animate-blob-a absolute -top-[15%] right-[-12%] size-[min(70vw,760px)] rounded-full bg-accent/40 blur-[100px] [animation:drift-a_18s_ease-in-out_infinite]"></div>
-      <div class="animate-blob-b absolute top-[35%] -left-[18%] size-[min(60vw,620px)] rounded-full bg-[#ecdcc8] blur-[90px] [animation:drift-b_22s_ease-in-out_infinite]"></div>
-      <div class="animate-blob-c absolute top-[50%] right-[22%] size-[min(40vw,420px)] rounded-[40%] bg-[#ffc4ad]/70 blur-[80px] [animation:drift-c_26s_ease-in-out_infinite]"></div>
+      <div class="animate-blob-b absolute top-[35%] -left-[18%] size-[min(60vw,620px)] rounded-full bg-(--blob-sand) blur-[90px] [animation:drift-b_22s_ease-in-out_infinite]"></div>
+      <div class="animate-blob-c absolute top-[50%] right-[22%] size-[min(40vw,420px)] rounded-[40%] bg-(--blob-peach) opacity-70 blur-[80px] [animation:drift-c_26s_ease-in-out_infinite]"></div>
     </div>
   </div>
 
@@ -31,7 +31,7 @@ const chips = [
     {chips.map((c, i) => (
       <div class={`hero-chip absolute ${c.pos}`} data-depth={c.depth}>
         <div class="hero-fade" style={`--i:${3 + i}`}>
-          <div class="chip-bob flex items-center gap-3 rounded-2xl border border-white/70 bg-white/65 py-3 pr-5 pl-3 shadow-(--shadow-float) backdrop-blur-xl" style={`animation-delay:${-i * 1.7}s`}>
+          <div class="chip-bob flex items-center gap-3 rounded-2xl border border-line bg-surface/70 py-3 pr-5 pl-3 shadow-(--shadow-float) backdrop-blur-xl" style={`animation-delay:${-i * 1.7}s`}>
             <span class="grid size-10 place-items-center rounded-xl bg-ink font-display text-xs font-bold text-accent">{c.k}</span>
             <span class="leading-tight">
               <span class="flex items-center gap-2 font-display font-semibold"><span class={`size-2 rounded-full ${c.dot}`}></span>{c.t}</span>
@@ -44,7 +44,7 @@ const chips = [
   </div>
 
   <div class="wrap">
-    <p class="hero-fade inline-flex items-center gap-2 rounded-full border border-ink/10 bg-white/70 py-1.5 pr-4 pl-1.5 text-sm font-medium backdrop-blur" style="--i:-3">
+    <p class="hero-fade inline-flex items-center gap-2 rounded-full border border-ink/10 bg-surface/70 py-1.5 pr-4 pl-1.5 text-sm font-medium backdrop-blur" style="--i:-3">
       <span class="relative grid size-6 place-items-center rounded-full bg-ink">
         <span class="size-2 rounded-full bg-accent"></span>
         <span class="absolute inset-0 animate-ping rounded-full bg-accent/40 motion-reduce:animate-none"></span>
@@ -123,6 +123,9 @@ const chips = [
   if (!reduced) {
     const ctx = canvas.getContext("2d")!;
     const GAP = 30, BASE_R = 1.1;
+    // base dot colour follows the theme (CSS var), re-read when the theme changes
+    let dotColor = getComputedStyle(document.documentElement).getPropertyValue("--dot").trim() || "rgba(8,8,8,0.13)";
+    document.addEventListener("theme:change", () => { dotColor = getComputedStyle(document.documentElement).getPropertyValue("--dot").trim(); });
     let w = 0, h = 0, dpr = 1, dots: { x: number; y: number }[] = [];
     let mx = -9999, my = -9999, tmx = -9999, tmy = -9999;
     let running = false, raf = 0, t0 = performance.now();
@@ -157,7 +160,7 @@ const chips = [
         const push = iMouse * 10 / (distM || 1);
         const x = d.x + dxm * push, y = d.y + dym * push;
         const r = BASE_R + i * 2.6;
-        ctx.fillStyle = i > 0.04 ? `rgba(250,108,65,${0.25 + i * 0.75})` : "rgba(8,8,8,0.13)";
+        ctx.fillStyle = i > 0.04 ? `rgba(250,108,65,${0.25 + i * 0.75})` : dotColor;
         ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
       }
     };

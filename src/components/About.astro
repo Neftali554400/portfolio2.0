@@ -55,7 +55,7 @@ const parts = (p: string) => p.split(/(\*[^*]+\*)/g).filter(Boolean);
 <style>
   /* Highlighter that paints in on scroll (driven by --p from the script); static full highlight without JS */
   .hl {
-    background: linear-gradient(#ffcbb8, #ffcbb8) no-repeat left / calc(var(--p, 1) * 100%) 100%;
+    background: linear-gradient(var(--hl-bg), var(--hl-bg)) no-repeat left / calc(var(--p, 1) * 100%) 100%;
   }
 </style>
 

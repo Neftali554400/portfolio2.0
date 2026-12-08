@@ -14,6 +14,8 @@
   --color-accent: #FA6C41;
   --color-accent-2: #FF5F0F;
   --color-accent-ink: #B23C14; /* accent text on light: 5.8:1 on base, 5.1:1 on sand */
+  --color-surface: #ffffff; /* cards / raised surfaces */
+  --color-danger: #b42318;
 
   --font-display: "Space Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
@@ -52,8 +54,74 @@
 @utility card {
   border-radius: var(--radius-card);
   border: 1px solid var(--color-line);
-  background: #fff;
+  background: var(--color-surface);
 }
+
+/* ── Themes ─────────────────────────────────────────────────
+   Light is the default. Dark swaps the page tokens; anything that sits on a dark or accent
+   background (.on-dark sections, .bg-ink chips, .bg-accent fills) restores the light-mode
+   pairing so it stays "dark surface + light text" in both themes. */
+:root {
+  color-scheme: light;
+  --blob-sand: #ecdcc8;
+  --blob-peach: #ffc4ad;
+  --hl-bg: #ffcbb8;
+  --dot: rgba(8, 8, 8, 0.13);
+  --nav-glass: rgb(253 253 253 / 0.97);
+  --pill-open-bg: #fff1e8;
+  --pill-ok-bg: #e7f6ea;
+  --pill-ok-fg: #1e6b2f;
+  --stamp: #1e6b2f;
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --color-base: #11100F;
+  --color-base-2: #1A1917;
+  --color-line: #2E2B28;
+  --color-ink: #F2EFE9;
+  --color-ink-2: #E4E0D8;
+  --color-ink-3: #CFCAC1;
+  --color-muted: #A8A299;      /* 7.3:1 on base */
+  --color-accent-ink: #FF9472; /* 7.4:1 on base */
+  --color-surface: #181715;
+  --color-danger: #FF8A80;
+  --shadow-raised: 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 32px -12px rgb(0 0 0 / 0.6);
+  --shadow-float: 0 2px 6px rgb(0 0 0 / 0.45), 0 32px 64px -24px rgb(0 0 0 / 0.75), 0 0 0 1px rgb(255 255 255 / 0.04);
+  --blob-sand: #3b2418;
+  --blob-peach: #5c2615;
+  --hl-bg: rgb(250 108 65 / 0.34);
+  --dot: rgba(255, 255, 255, 0.11);
+  --nav-glass: rgb(17 16 15 / 0.96);
+  --pill-open-bg: rgb(250 108 65 / 0.16);
+  --pill-ok-bg: rgb(63 185 80 / 0.16);
+  --pill-ok-fg: #7EE29B;
+  --stamp: #7EE29B;
+}
+html[data-theme="dark"] :is(.on-dark, .bg-ink, .bg-accent) {
+  --color-base: #FDFDFD;
+  --color-base-2: #F0EDE6;
+  --color-line: #E4DFD5;
+  --color-ink: #080808;
+  --color-ink-2: #151413;
+  --color-ink-3: #22201E;
+  --color-muted: #5d5b55;
+  --color-accent-ink: #B23C14;
+  --color-surface: #ffffff;
+}
+/* Dark buttons flip to light in dark mode so they stay visible on the dark page */
+html[data-theme="dark"] .btn-dark {
+  --color-ink: #F2EFE9;
+  --color-ink-2: #E4E0D8;
+  --color-ink-3: #CFCAC1;
+  --color-base: #11100F;
+}
+/* Full-width dark sections get a hairline so they still read as distinct blocks on the dark page */
+html[data-theme="dark"] main > section.on-dark { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06), inset 0 -1px 0 rgb(255 255 255 / 0.06); }
+
+/* Theme switch: circular reveal from the toggle (View Transitions API) */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-new(root) { animation: theme-reveal 0.65s var(--ease-out-expo); }
+@keyframes theme-reveal { from { clip-path: circle(0 at var(--tx, 50%) var(--ty, 0)); } to { clip-path: circle(150% at var(--tx, 50%) var(--ty, 0)); } }
 
 @layer base {
   html { -webkit-text-size-adjust: 100%; }

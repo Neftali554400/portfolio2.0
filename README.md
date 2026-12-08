@@ -27,6 +27,7 @@ npm run preview    # serve the built site
 | Favicon / iOS icon | `public/favicon.svg`, `public/favicon-32.png`, `public/apple-touch-icon.png` (check + cursor mark, no name — keep or replace with the new logo kit) |
 | Domain (canonical, sitemap, OG URLs) | `SITE_URL` in `astro.config.mjs` or `SITE_URL=https://… npm run build` |
 | Colours, fonts, radii, easing | `@theme` block in `src/styles.css` |
+| Dark-mode palette | `html[data-theme="dark"]` block in `src/styles.css` (toggle: `src/components/ui/ThemeToggle.astro`) |
 | Impact calculator assumptions | `src/scripts/impact.ts` (+ the disclaimer in `Calculator.astro`) |
 
 Everything in `[square brackets]` or marked `TODO` is a placeholder — **case-study numbers, stats and the testimonial are examples; replace them with real ones before publishing.**
@@ -56,6 +57,7 @@ tests/site.spec.ts          Playwright
 
 ## Motion & accessibility
 - **Terminal splash** (`src/components/Splash.astro`): prints a boot sequence and waits for **Enter** (click/tap the key, or press Enter; **Esc** skips). Shown once per browser session — add `?splash` to the URL to force it, `?nosplash` to disable it. No JS → no splash. The page behind is `inert` while it's open, and hero animations start after launch.
+- **Light / dark mode**: follows the visitor's system setting until they use the sun/moon toggle (choice saved in `localStorage`). Resolved in `<head>` before first paint, so there's no flash. Dark sections, dark chips and accent fills keep their light-mode pairing in both themes. Switching uses a circular View Transition from the toggle (instant with reduced motion).
 - Hero line reveal is pure CSS, so it never waits on JavaScript (fast LCP).
 - Hero: interactive canvas dot grid (glows/pushes around the cursor, periodic scan pulse), floating glass stat cards with mouse parallax, hand-drawn underline. The canvas starts after first paint and pauses when off-screen or the tab is hidden.
 - Scroll reveals, counters, parallax, pinned Process scroll and the word-by-word quote use GSAP ScrollTrigger.

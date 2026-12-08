@@ -23,7 +23,7 @@ const star = "M12 2.8l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 16.8l-5.4 2.9 1-6.1-4.4-4.3
       <div class="tk-deck grid">
         {testimonials.map((t, ti) => (
           <article
-            class="ticket relative col-start-1 row-start-1 flex flex-col rounded-[28px] border border-line bg-white shadow-(--shadow-float) lg:rotate-[0.6deg]"
+            class="ticket relative col-start-1 row-start-1 flex flex-col rounded-[28px] border border-line bg-surface shadow-(--shadow-float) lg:rotate-[0.6deg]"
             data-i={ti}
             aria-label={`Resolved support ticket ${t.ticket.id} from ${t.company}, rated ${t.ticket.csat} out of 5`}
             aria-hidden={ti === 0 ? undefined : "true"}
@@ -37,10 +37,10 @@ const star = "M12 2.8l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 16.8l-5.4 2.9 1-6.1-4.4-4.3
                 <span class="hidden truncate text-muted sm:inline">· {t.ticket.subject}</span>
               </div>
               <span class="hidden text-xs font-semibold md:inline-grid" aria-hidden="true">
-                <span class="tk-open col-start-1 row-start-1 inline-flex items-center gap-1.5 rounded-full bg-[#fff1e8] px-3 py-1 text-accent-ink opacity-0">
+                <span class="tk-open col-start-1 row-start-1 inline-flex items-center gap-1.5 rounded-full bg-(--pill-open-bg) px-3 py-1 text-accent-ink opacity-0">
                   <span class="size-1.5 animate-pulse rounded-full bg-accent"></span>Open
                 </span>
-                <span class="tk-resolved col-start-1 row-start-1 inline-flex items-center gap-1.5 rounded-full bg-[#e7f6ea] px-3 py-1 text-[#1e6b2f]">
+                <span class="tk-resolved col-start-1 row-start-1 inline-flex items-center gap-1.5 rounded-full bg-(--pill-ok-bg) px-3 py-1 text-(--pill-ok-fg)">
                   <svg viewBox="0 0 16 16" class="size-3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m3.5 8.5 3 3 6-7" /></svg>Resolved
                 </span>
               </span>
@@ -52,7 +52,7 @@ const star = "M12 2.8l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 16.8l-5.4 2.9 1-6.1-4.4-4.3
               <ol class="relative space-y-4 border-l border-dashed border-line pl-5 text-sm" aria-label="Ticket timeline">
                 {t.ticket.timeline.map((e) => (
                   <li class="tk-event relative">
-                    <span class="absolute top-1.5 -left-[25px] size-2.5 rounded-full bg-accent ring-4 ring-white" aria-hidden="true"></span>
+                    <span class="absolute top-1.5 -left-[25px] size-2.5 rounded-full bg-accent ring-4 ring-surface" aria-hidden="true"></span>
                     <span class="block text-xs text-muted tabular-nums">{e.time}</span>
                     <span class="block leading-snug">{e.text}</span>
                   </li>
@@ -66,7 +66,7 @@ const star = "M12 2.8l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 16.8l-5.4 2.9 1-6.1-4.4-4.3
                   <span class="flex gap-1" role="img" aria-label={`${t.ticket.csat} out of 5 stars`}>
                     {Array.from({ length: 5 }, (_, i) => (
                       <svg viewBox="0 0 24 24" class="size-6" aria-hidden="true">
-                        <path d={star} fill="#E4DFD5" />
+                        <path d={star} class="fill-line" />
                         {i < t.ticket.csat && <path d={star} class="tk-star-fill" fill="#FA6C41" />}
                       </svg>
                     ))}
@@ -95,7 +95,7 @@ const star = "M12 2.8l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 16.8l-5.4 2.9 1-6.1-4.4-4.3
               </div>
               <dl class="flex gap-2 text-xs">
                 {t.ticket.meta.map((m) => (
-                  <div class="tk-meta flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-1.5">
+                  <div class="tk-meta flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1.5">
                     <dt class="text-muted">{m.k}:</dt>
                     <dd class="font-semibold">{m.v}</dd>
                   </div>
@@ -104,7 +104,7 @@ const star = "M12 2.8l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 16.8l-5.4 2.9 1-6.1-4.4-4.3
             </footer>
 
             <!-- rubber stamp -->
-            <div class="tk-stamp pointer-events-none absolute -top-7 -right-1 rotate-[-12deg] rounded-xl border-[3px] border-[#1e6b2f]/80 bg-white/85 px-3 py-1 font-display text-lg font-bold tracking-[0.18em] text-[#1e6b2f] uppercase md:top-auto md:right-auto md:bottom-[6.5rem] md:left-8 md:bg-white/60 md:text-2xl" aria-hidden="true">
+            <div class="tk-stamp pointer-events-none absolute -top-7 -right-1 rotate-[-12deg] rounded-xl border-[3px] border-(--stamp)/80 bg-surface/85 px-3 py-1 font-display text-lg font-bold tracking-[0.18em] text-(--stamp) uppercase md:top-auto md:right-auto md:bottom-[6.5rem] md:left-8 md:bg-surface/60 md:text-2xl" aria-hidden="true">
               Resolved
             </div>
           </article>

@@ -9,8 +9,8 @@ interface Props {
 const { href, variant = "primary", magnetic = false, class: cls = "", external = false } = Astro.props;
 const styles = {
   primary: "bg-accent text-ink hover:bg-accent-2 active:bg-accent-2",
-  dark: "bg-ink text-base hover:bg-ink-3 active:bg-ink-2",
-  ghost: "border border-ink/15 bg-white/40 text-ink hover:border-ink/40 hover:bg-white active:bg-base-2",
+  dark: "btn-dark bg-ink text-base hover:bg-ink-3 active:bg-ink-2",
+  ghost: "border border-ink/15 bg-surface/40 text-ink hover:border-ink/40 hover:bg-surface active:bg-base-2",
   "ghost-dark": "border border-base/20 text-base hover:border-base/50 hover:bg-white/5 active:bg-white/10",
 };
 ---

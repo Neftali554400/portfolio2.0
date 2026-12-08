@@ -1,6 +1,7 @@
 ---
 import Button from "./ui/Button.astro";
 import Logo from "./ui/Logo.astro";
+import ThemeToggle from "./ui/ThemeToggle.astro";
 import { nav, profile } from "../data/profile";
 ---
 <header id="site-nav" class="fixed inset-x-0 top-0 z-50 px-3 pt-3 transition-[padding] duration-500 md:px-6 data-[scrolled]:pt-2">
@@ -20,11 +21,12 @@ import { nav, profile } from "../data/profile";
     </nav>
 
     <div class="flex items-center gap-2">
+      <ThemeToggle />
       <div class="nav-cta hidden sm:block"><Button href={profile.booking} external variant="dark">Book a call</Button></div>
       <button
         id="menu-btn"
         type="button"
-        class="relative z-[70] grid size-12 place-items-center rounded-full bg-ink text-base transition-transform duration-300 ease-(--ease-spring) hover:scale-105 active:scale-95 lg:hidden"
+        class="btn-dark relative z-[70] grid size-12 place-items-center rounded-full bg-ink text-base transition-transform duration-300 ease-(--ease-spring) hover:scale-105 active:scale-95 lg:hidden"
         aria-expanded="false"
         aria-controls="mobile-menu"
         aria-label="Open menu"
@@ -59,15 +61,16 @@ import { nav, profile } from "../data/profile";
 
 <style>
   [data-scrolled] .nav-shell {
-    background: rgb(253 253 253 / 0.97);
-    border-color: rgb(13 13 12 / 0.08);
+    background: var(--nav-glass);
+    border-color: var(--color-line);
     box-shadow: 0 8px 32px -16px rgb(30 30 20 / 0.18);
     backdrop-filter: blur(16px) saturate(1.4);
     -webkit-backdrop-filter: blur(16px) saturate(1.4);
     padding-block: 0.5rem;
   }
   [data-scrolled][data-dark] .nav-shell { background: rgb(26 26 24 / 0.82); border-color: rgb(255 255 255 / 0.1); }
-  [data-dark] .nav-shell > a, [data-dark] nav a { color: var(--color-base); }
+  [data-dark] .nav-shell > a, [data-dark] nav a, [data-dark] .theme-toggle { color: #FDFDFD; }
+  [data-dark] .theme-toggle { border-color: rgb(255 255 255 / 0.15); background: rgb(255 255 255 / 0.04); }
   /* :global — the <a> is rendered by the Button component, outside this component's style scope */
   [data-dark] .nav-cta :global(a) { background: var(--color-accent); color: var(--color-ink); }
   [data-dark] .nav-cta :global(a > span > span:last-child) { background: var(--color-ink); color: var(--color-accent); }

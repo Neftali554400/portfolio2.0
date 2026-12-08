@@ -7,7 +7,7 @@ const connect = [
   { label: "GitHub", href: profile.github, ext: true },
   { label: "Book a call", href: profile.booking, ext: true },
 ];
-const field = "peer w-full rounded-2xl border border-line bg-white px-4 py-3.5 text-ink transition-[border-color,box-shadow] duration-200 placeholder:text-muted/70 hover:border-ink/30 focus:border-ink focus:outline-none focus:ring-4 focus:ring-accent/50 aria-[invalid=true]:border-[#b42318]";
+const field = "peer w-full rounded-2xl border border-line bg-surface px-4 py-3.5 text-ink transition-[border-color,box-shadow] duration-200 placeholder:text-muted/70 hover:border-ink/30 focus:border-ink focus:outline-none focus:ring-4 focus:ring-accent/50 aria-[invalid=true]:border-danger";
 const linkCls = "rounded transition-colors duration-200 hover:text-accent-ink active:text-ink";
 ---
 <footer id="contact" class="pt-20 lg:pt-28">
@@ -23,22 +23,22 @@ const linkCls = "rounded transition-colors duration-200 hover:text-accent-ink ac
           <div>
             <label for="cf-name" class="mb-2 block text-sm font-medium">Name</label>
             <input id="cf-name" name="name" type="text" autocomplete="name" required minlength="2" class={field} aria-describedby="cf-name-err" />
-            <p id="cf-name-err" class="mt-1.5 hidden text-sm text-[#b42318]" role="alert">Please enter your name.</p>
+            <p id="cf-name-err" class="mt-1.5 hidden text-sm text-danger" role="alert">Please enter your name.</p>
           </div>
           <div>
             <label for="cf-email" class="mb-2 block text-sm font-medium">Email</label>
             <input id="cf-email" name="email" type="email" autocomplete="email" required class={field} aria-describedby="cf-email-err" />
-            <p id="cf-email-err" class="mt-1.5 hidden text-sm text-[#b42318]" role="alert">Please enter a valid email address.</p>
+            <p id="cf-email-err" class="mt-1.5 hidden text-sm text-danger" role="alert">Please enter a valid email address.</p>
           </div>
           <div class="sm:col-span-2">
             <label for="cf-msg" class="mb-2 block text-sm font-medium">Message</label>
             <textarea id="cf-msg" name="message" rows="4" required minlength="10" class={`${field} resize-y`} aria-describedby="cf-msg-err"></textarea>
-            <p id="cf-msg-err" class="mt-1.5 hidden text-sm text-[#b42318]" role="alert">Please write at least 10 characters.</p>
+            <p id="cf-msg-err" class="mt-1.5 hidden text-sm text-danger" role="alert">Please write at least 10 characters.</p>
           </div>
           <!-- honeypot -->
           <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true" />
           <div class="flex flex-wrap items-center gap-4 sm:col-span-2">
-            <button type="submit" class="inline-flex min-h-12 items-center rounded-full bg-ink px-7 font-medium text-base transition-[background-color,scale] duration-300 ease-(--ease-spring) hover:bg-ink-3 active:scale-[0.97] disabled:opacity-60">Send message</button>
+            <button type="submit" class="btn-dark inline-flex min-h-12 items-center rounded-full bg-ink px-7 font-medium text-base transition-[background-color,scale] duration-300 ease-(--ease-spring) hover:bg-ink-3 active:scale-[0.97] disabled:opacity-60">Send message</button>
             <p id="cf-status" class="text-sm" role="status" aria-live="polite"></p>
           </div>
         </form>
@@ -65,7 +65,7 @@ const linkCls = "rounded transition-colors duration-200 hover:text-accent-ink ac
     <div class="mt-20 flex flex-col gap-6 border-t border-line py-8 text-sm text-muted md:flex-row md:items-center md:justify-between">
       <p>© {year} {profile.name}. Built with Astro.</p>
       <p>{profile.city} · {profile.title}</p>
-      <a href="#top" class="group inline-flex items-center gap-2 self-start rounded-full border border-line px-4 py-2 font-medium text-ink transition-[border-color,background-color] hover:border-ink/40 hover:bg-white active:bg-base-2 md:self-auto">
+      <a href="#top" class="group inline-flex items-center gap-2 self-start rounded-full border border-line px-4 py-2 font-medium text-ink transition-[border-color,background-color] hover:border-ink/40 hover:bg-surface active:bg-base-2 md:self-auto">
         Back to top
         <svg viewBox="0 0 16 16" class="size-4 transition-transform duration-500 ease-(--ease-spring) group-hover:-translate-y-0.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V3m0 0L3.5 7.5M8 3l4.5 4.5" /></svg>
       </a>
@@ -93,7 +93,7 @@ const linkCls = "rounded transition-colors duration-200 hover:text-accent-ink ac
     if (results.includes(false)) {
       fields[results.indexOf(false)].focus();
       status.textContent = "Please fix the highlighted fields.";
-      status.className = "text-sm text-[#b42318]";
+      status.className = "text-sm text-danger";
       return;
     }
     if (form.action.includes("YOUR_FORM_ID")) {
@@ -113,7 +113,7 @@ const linkCls = "rounded transition-colors duration-200 hover:text-accent-ink ac
       status.className = "text-sm text-accent-ink font-medium";
     } catch {
       status.textContent = "Something went wrong. Please email me directly.";
-      status.className = "text-sm text-[#b42318]";
+      status.className = "text-sm text-danger";
     } finally {
       btn.disabled = false;
     }
