@@ -43,7 +43,6 @@ export const nav: Link[] = [
 ];
 
 export const hero = {
-  badge: "WordPress care × Customer success",
   // Each string is one animated line of the H1. The last word gets the drawn underline.
   lines: [`${profile.firstName} —`, "I keep WordPress sites", "fast, secure", "and always fixed."],
   sub: "Updates, backups, security, speed and quick fixes when something breaks — for direct clients and white-label agency partners, with everyone kept in the loop. I'm also sharpening my QA and AI skills to catch issues earlier.",

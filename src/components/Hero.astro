@@ -44,14 +44,6 @@ const chips = [
   </div>
 
   <div class="wrap">
-    <p class="hero-fade inline-flex items-center gap-2 rounded-full border border-ink/10 bg-surface/70 py-1.5 pr-4 pl-1.5 text-sm font-medium backdrop-blur" style="--i:-3">
-      <span class="relative grid size-6 place-items-center rounded-full bg-ink">
-        <span class="size-2 rounded-full bg-accent"></span>
-        <span class="absolute inset-0 animate-ping rounded-full bg-accent/40 motion-reduce:animate-none"></span>
-      </span>
-      {hero.badge}
-    </p>
-
     <h1 class="display mt-6 max-w-[20ch] text-(length:--text-hero)">
       {hero.lines.map((line, i) => (
         <span class="hero-line block overflow-hidden pb-[0.12em]" style={`--i:${i}`}>
