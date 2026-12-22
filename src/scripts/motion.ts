@@ -15,7 +15,7 @@ export { gsap, ScrollTrigger };
 
 /**
  * Run non-urgent setup when the browser is idle (each call is its own short task),
- * so page-wide animation wiring never blocks first paint or the splash screen.
+ * so page-wide animation wiring never blocks first paint.
  */
 export const whenIdle = (fn: () => void) =>
   "requestIdleCallback" in window ? requestIdleCallback(() => fn(), { timeout: 1500 }) : setTimeout(fn, 120);

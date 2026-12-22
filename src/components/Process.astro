@@ -40,7 +40,7 @@ import { process } from "../data/content";
 
 <script>
   import { gsap, ScrollTrigger, whenIdle } from "../scripts/motion";
-  // wire up when idle so it never blocks first paint / the splash
+  // wire up when idle so it never blocks first paint
   whenIdle(() => {
 
     const mm = gsap.matchMedia();

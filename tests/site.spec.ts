@@ -2,11 +2,6 @@ import { test, expect, type Page } from "@playwright/test";
 
 const SECTIONS = ["about", "services", "work", "process", "faq", "contact"];
 
-// Most tests exercise the site itself, so skip the terminal splash (it has its own tests below)
-test.beforeEach(async ({ page }) => {
-  await page.addInitScript(() => { (window as any).__NO_SPLASH__ = true; });
-});
-
 async function collectErrors(page: Page) {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
@@ -165,48 +160,10 @@ test("testimonial deck switches between client stories", async ({ page }) => {
   await expect(page.locator('.ticket:not([aria-hidden="true"])')).toContainText("Daniel Reyes");
 });
 
-test.describe("terminal splash", () => {
-  test("shows on first visit, launches with Enter, then stays away for the session", async ({ browser }) => {
-    const ctx = await browser.newContext();
-    const page = await ctx.newPage();
-    const errors = await collectErrors(page);
-    await page.goto("/");
-    const splash = page.getByRole("dialog", { name: /Welcome/ });
-    await expect(splash).toBeVisible();
-    await expect(page.locator("#splash-enter")).toBeFocused();
-    await expect(page.locator("main")).toHaveJSProperty("inert", true);
-    await expect(splash).toContainText("Press ENTER to launch the site", { timeout: 8000 });
-
-    await page.keyboard.press("Enter");
-    await expect(page.locator("#splash")).toHaveCount(0, { timeout: 5000 });
-    await expect(page.locator("main")).toHaveJSProperty("inert", false);
-    await expect(page.locator("#top h1")).toBeVisible();
-
-    await page.reload();
-    await expect(page.locator("#splash")).toBeHidden(); // same session: no splash
-    expect(errors).toEqual([]);
-    await ctx.close();
-  });
-
-  test("Esc skips, and clicking/tapping the Enter key works", async ({ browser }) => {
-    const ctx = await browser.newContext();
-    const page = await ctx.newPage();
-    await page.goto("/?splash");
-    await page.keyboard.press("Escape");
-    await expect(page.locator("#splash")).toHaveCount(0, { timeout: 3000 });
-
-    await page.goto("/?splash");
-    await page.locator("#splash-enter").click();
-    await expect(page.locator("#splash")).toHaveCount(0, { timeout: 5000 });
-    await ctx.close();
-  });
-});
-
 test.describe("theme", () => {
   test("starts light (even on a dark system) and can be toggled + remembered", async ({ browser }) => {
     const ctx = await browser.newContext({ colorScheme: "dark" });
     const page = await ctx.newPage();
-    await page.addInitScript(() => { (window as any).__NO_SPLASH__ = true; });
     await page.goto("/");
     const html = page.locator("html");
     await expect(html).toHaveAttribute("data-theme", "light");

@@ -134,7 +134,7 @@ html[data-theme="dark"] main > section.on-dark { box-shadow: inset 0 1px 0 rgb(2
   }
   ::selection { background: var(--color-accent); color: var(--color-ink); }
   :focus-visible { outline: 2px solid var(--color-ink); outline-offset: 3px; border-radius: 6px; }
-  /* programmatic focus targets (e.g. the hero heading after the splash) are not interactive: no ring */
+  /* programmatic focus targets are not interactive: no ring */
   [tabindex="-1"]:focus { outline: none; }
   .on-dark :focus-visible, .on-dark:focus-visible { outline-color: var(--color-accent); }
   summary { list-style: none; cursor: pointer; }
@@ -176,11 +176,6 @@ html.lenis, html.lenis body { height: auto; }
 @keyframes fade-up { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
 .hero-line > span { display: inline-block; animation: line-up 0.9s var(--ease-out-expo) both; animation-delay: calc(0.9s + var(--i) * 0.08s); }
 .hero-fade { animation: fade-up 0.8s var(--ease-out-expo) both; animation-delay: calc(1.15s + var(--i, 0) * 0.08s); }
-/* While the terminal splash is open, hold the hero animations; after launch, play them with short delays */
-.splash-on .hero-line > span, .splash-on .hero-fade, .splash-on .hero-underline path { animation: none !important; }
-.splash-done .hero-line > span { animation-delay: calc(0.2s + var(--i) * 0.08s); }
-.splash-done .hero-fade { animation-delay: calc(0.5s + var(--i, 0) * 0.08s); }
-.splash-done .hero-underline path { animation-delay: 0.85s !important; }
 
 /* Animated gradient border (closing CTA) */
 @property --angle { syntax: "<angle>"; initial-value: 0deg; inherits: false; }

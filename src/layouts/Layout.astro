@@ -60,11 +60,6 @@ const ogImage = new URL("/og.png", Astro.site);
         d.setAttribute("data-theme", t);
         var mc = document.querySelector('meta[name="theme-color"]'); if (mc) mc.setAttribute("content", t === "dark" ? "#11100F" : "#FDFDFD");
         if (!matchMedia("(prefers-reduced-motion: reduce)").matches) d.classList.add("js-motion");
-        // Terminal splash: once per browser session (force with ?splash, disable with ?nosplash or window.__NO_SPLASH__)
-        try {
-          var q = location.search, force = /[?&]splash\b/.test(q), off = /[?&]nosplash\b/.test(q) || window.__NO_SPLASH__;
-          if (!off && (force || !sessionStorage.getItem("splash-seen"))) d.classList.add("splash-on");
-        } catch (e) {}
       })();
     </script>
   </head>

@@ -61,7 +61,7 @@ const parts = (p: string) => p.split(/(\*[^*]+\*)/g).filter(Boolean);
 
 <script>
   import { gsap, reduced, whenIdle } from "../scripts/motion";
-  // wire up when idle so it never blocks first paint / the splash
+  // wire up when idle so it never blocks first paint
   whenIdle(() => {
 
     if (!reduced) {
